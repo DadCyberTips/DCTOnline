@@ -1,6 +1,6 @@
 ---
 layout: default
-title: The dad blog
+title: "The Dad Blog: Family Online Safety Tips"
 description: Practical, no-jargon family cybersecurity tips from Gavin Marlowe.
 ---
 {% assign cats = site.posts | map: "category" | compact | uniq | sort %}
@@ -16,7 +16,7 @@ description: Practical, no-jargon family cybersecurity tips from Gavin Marlowe.
   <ul class="rows" id="posts">
     {% for post in site.posts %}
     <li data-cat="{{ post.category | escape }}" data-slug="{{ post.slug }}">
-      <h2 class="h3"><a href="{{ post.url }}">{{ post.title }}</a></h2>
+      <h2 class="h3"><a href="{{ post.url | remove_first: '/blog/' }}">{{ post.title }}</a></h2>
       <p>{{ post.intro | default: post.excerpt | markdownify | strip_html | truncatewords: 45 }}</p>
       <p class="meta">{{ post.date | date: "%B %-d, %Y" }}{% if post.category %} in {{ post.category }}{% endif %}</p>
     </li>

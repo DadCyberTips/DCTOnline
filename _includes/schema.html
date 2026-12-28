@@ -1,0 +1,26 @@
+{% comment %}Structured data that helps Google understand the author, books and posts{% endcomment %}
+{% if page.url == "/" or page.url == "/about.html" %}
+<script type="application/ld+json">
+{"@context": "https://schema.org", "@graph": [
+  {"@type": "WebSite", "name": "DadCyberTips", "url": "https://dadcybertips.com/"},
+  {"@type": "Person", "@id": "https://dadcybertips.com/about.html#gavin", "name": "Gavin Marlowe", "url": "https://dadcybertips.com/about.html",
+   "jobTitle": "Cybersecurity professional and author",
+   "sameAs": ["https://www.amazon.com/author/gavinmarlowe", "https://www.youtube.com/@dadcybertips", "https://www.tiktok.com/@dadcybertips", "https://www.instagram.com/dadcybertips", "https://www.threads.com/@dadcybertips"]}
+]}
+</script>
+{% elsif page.url == "/books.html" %}
+<script type="application/ld+json">
+{"@context": "https://schema.org", "@graph": [
+  {% for b in site.data.books %}{"@type": "Book", "name": {{ b.title | jsonify }}, "description": {{ b.text | jsonify }}, "image": "https://dadcybertips.com/{{ b.img }}",
+   "author": {"@type": "Person", "name": "Gavin Marlowe"}, "sameAs": "{{ b.paper }}",
+   "offers": {"@type": "Offer", "price": "{{ b.price | remove: "$" }}", "priceCurrency": "USD", "url": "{{ b.buy }}"}}{% unless forloop.last %},{% endunless %}
+  {% endfor %}
+]}
+</script>
+{% elsif page.date %}
+<script type="application/ld+json">
+{"@context": "https://schema.org", "@type": "BlogPosting", "headline": {{ page.title | jsonify }}, "description": {{ include.summary | jsonify }},
+ "datePublished": "{{ page.date | date: "%Y-%m-%d" }}", "mainEntityOfPage": "{{ include.canonical }}", "image": "https://dadcybertips.com/images/share.jpg",
+ "author": {"@type": "Person", "name": "Gavin Marlowe", "url": "https://dadcybertips.com/about.html"}}
+</script>
+{% endif %}

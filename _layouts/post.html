@@ -1,16 +1,23 @@
 ---
 layout: default
 ---
+{% comment %}Some posts repeat their title at the top. Drop the repeat.{% endcomment %}
+{% assign body = content | strip %}
+{% assign start = body | slice: 0, 3 %}
+{% if start == "<h1" %}
+  {% assign repeat = body | split: "</h1>" | first | append: "</h1>" %}
+  {% assign body = body | remove_first: repeat %}
+{% endif %}
 <article class="post">
-  <p><a href="/blog/">Back to the blog</a></p>
+  <p><a href="../../blog/">Back to the blog</a></p>
   <h1>{{ page.title }}</h1>
   <p class="meta">{{ page.date | date: "%B %-d, %Y" }} in {{ page.category | default: "Other" }}</p>
-  <div class="post-body">{{ content }}</div>
+  <div class="post-body">{{ body }}</div>
 </article>
 <section class="split">
   <h2>How safe is your family online?</h2>
   <div>
     <p>Twelve questions, about five minutes. You see your score without giving an email.</p>
-    <a class="btn btn-primary" href="/security-quiz.html">Find your weak spots</a>
+    <a class="btn btn-primary" href="../../security-quiz.html">Find your weak spots</a>
   </div>
 </section>

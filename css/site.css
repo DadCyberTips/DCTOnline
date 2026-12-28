@@ -1,7 +1,7 @@
 /* DadCyberTips. The covers are the neon; the site is the dark wall they hang on. */
-@font-face { font-family: 'Jersey 15'; src: url('/fonts/jersey-15-latin-400-normal.woff2') format('woff2'); font-weight: 400; font-display: swap; }
-@font-face { font-family: 'Plex Condensed'; src: url('/fonts/ibm-plex-sans-condensed-latin-400-normal.woff2') format('woff2'); font-weight: 400; font-display: swap; }
-@font-face { font-family: 'Plex Condensed'; src: url('/fonts/ibm-plex-sans-condensed-latin-600-normal.woff2') format('woff2'); font-weight: 600; font-display: swap; }
+@font-face { font-family: 'Jersey 15'; src: url('../fonts/jersey-15-latin-400-normal.woff2') format('woff2'); font-weight: 400; font-display: swap; }
+@font-face { font-family: 'Plex Condensed'; src: url('../fonts/ibm-plex-sans-condensed-latin-400-normal.woff2') format('woff2'); font-weight: 400; font-display: swap; }
+@font-face { font-family: 'Plex Condensed'; src: url('../fonts/ibm-plex-sans-condensed-latin-600-normal.woff2') format('woff2'); font-weight: 600; font-display: swap; }
 
 :root {
   --bg: #07060F; --panel: #120F24; --raised: #1F1940; --line: #3A2F6B;
@@ -116,7 +116,6 @@ input:focus-visible, select:focus-visible, textarea:focus-visible { border-color
 .post { margin-inline: auto; max-width: 720px; padding-block: 2.5rem 3.5rem; }
 .post h1 { font-size: clamp(2.5rem, 6vw, 3.9rem); margin-bottom: .75rem; }
 .post-body { margin-top: 1.75rem; }
-.post-body > h1:first-child { display: none; } /* some posts repeat their title */
 .post-body h2, .post-body h3 { margin-block: 2.25rem .75rem; }
 .post-body h2 { font-size: 2.2rem; }
 .post-body ul, .post-body ol { padding-left: 1.4rem; }

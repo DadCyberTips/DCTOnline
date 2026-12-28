@@ -3,7 +3,9 @@
   img: https://payhip.com/cdn-cgi/image/format=auto,width=640/https://pe56d.s3.amazonaws.com/o_1k0ibvbet1lmpf5b8b61e8trqo15.jpeg
 - title: Gmail Privacy Guide
   url: https://payhip.com/b/q2FOf
-  img: /images/gmail-guide.webp
+  img: images/gmail-guide.webp
+  width: 640
+  height: 960
 - title: Facebook Privacy
   url: https://payhip.com/b/oc2J3
   img: https://payhip.com/cdn-cgi/image/format=auto,width=640/https://pe56d.s3.amazonaws.com/o_1juno6babcol33egt1gq01kno1a.jpeg

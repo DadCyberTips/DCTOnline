@@ -1,7 +1,7 @@
 ---
 layout: default
 nav: Books
-title: Books
+title: Books on Kids' Online Privacy and AI Scams
 description: Short, practical books on family privacy, scams and online safety.
 ---
 <section>
@@ -10,7 +10,7 @@ description: Short, practical books on family privacy, scams and online safety.
   <div class="shelf">
     {% for b in site.data.books %}
     <div>
-      <a class="cover" href="{{ b.buy }}" tabindex="-1" aria-hidden="true"><img src="{{ b.img }}" alt="" loading="lazy"></a>
+      <a class="cover" href="{{ b.buy }}" tabindex="-1" aria-hidden="true"><img src="{{ b.img }}"{% if b.width %} width="{{ b.width }}" height="{{ b.height }}"{% endif %} alt="" loading="lazy"></a>
       <h2 class="h3">{{ b.title }}</h2>
       <p>{{ b.text }}</p>
       <a class="btn btn-primary" href="{{ b.buy }}" aria-label="Buy the {{ b.title | escape }} ebook, {{ b.price }}">Ebook {{ b.price }}</a>

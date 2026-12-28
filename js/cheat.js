@@ -19,7 +19,7 @@
     crypto.subtle.importKey('raw',new TextEncoder().encode(code),'PBKDF2',false,['deriveKey'])
     .then(function(k){return crypto.subtle.deriveKey({name:'PBKDF2',salt:u(E.s),iterations:E.i,hash:'SHA-256'},k,{name:'AES-GCM',length:256},false,['decrypt'])})
     .then(function(k){return tryEach(k,0)})
-    .then(function(p){var to=new TextDecoder().decode(p);s.className='ok';s.textContent='ACCESS GRANTED';setTimeout(function(){location.href=new URL(to,location.origin+'/').href},450)},
+    .then(function(p){var to=new TextDecoder().decode(p);s.className='ok';s.textContent='ACCESS GRANTED';setTimeout(function(){location.href=new URL(to,location.href).href},450)},
           function(){bad()})
     .then(function(){busy=false});
   });

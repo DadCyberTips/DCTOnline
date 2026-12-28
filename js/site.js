@@ -62,7 +62,7 @@ function renderSignup(box, { title = 'Get tips by email', checked = [], source =
       <input type="text" name="website" class="trap" tabindex="-1" autocomplete="off" aria-hidden="true">
       <p id="signup-msg" class="msg" aria-live="polite"></p>
       <button class="btn btn-primary" type="submit">Send me the tips</button>
-      <p class="meta"><a href="/privacy.html">How I handle your email</a></p>
+      <p class="meta"><a href="${document.documentElement.dataset.root}privacy.html">How I handle your email</a></p>
     </form>`;
   const form = box.querySelector('form');
   form.addEventListener('submit', async event => {
