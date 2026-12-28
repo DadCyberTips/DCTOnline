@@ -36,9 +36,9 @@
     <nav id="nav" aria-label="Main">
       {% for item in site.data.nav %}{% if item.links %}{% assign here = false %}{% for l in item.links %}{% if l.name == page.nav %}{% assign here = true %}{% endif %}{% endfor %}<div class="group">
         <button type="button" aria-expanded="false"{% if here %} class="here"{% endif %}>{{ item.name }}</button>
-        <div class="sub">{% for l in item.links %}<a href="{{ root }}{{ l.url }}"{% if l.name == page.nav %} aria-current="page"{% endif %}>{{ l.name }}</a>{% endfor %}</div>
+        <div class="sub">{% for l in item.links %}<a href="{{ root }}{{ l.url }}"{% if l.name == page.nav %} aria-current="page"{% endif %}>{{ l.name }}{% if l.note %}<small>{{ l.note }}</small>{% endif %}</a>{% endfor %}</div>
       </div>
-      {% else %}<a href="{{ root }}{{ item.url }}"{% if item.name == page.nav %} aria-current="page"{% elsif item.name == "Blog" and page.url contains "/blog/" %} aria-current="page"{% endif %}>{{ item.name }}</a>
+      {% else %}<a href="{{ root }}{{ item.url }}"{% if item.button %} class="nav-btn"{% endif %}{% if item.name == page.nav %} aria-current="page"{% elsif item.name == "Blog" and page.url contains "/blog/" %} aria-current="page"{% endif %}>{{ item.name }}</a>
       {% endif %}{% endfor %}
     </nav>
   </header>
@@ -51,6 +51,7 @@
       <div><p class="joke-q"></p><p class="joke-a" aria-live="polite"></p></div>
       <button type="button">Go on, tell me</button>
     </div>{% endunless %}
+    <p class="private"><b>Your privacy:</b> no ads, no trackers, never sold. <a href="{{ root }}privacy.html">Read the privacy policy</a></p>
     <div class="foot">
       <a href="https://dadcybertips-shop.fourthwall.com">Merch</a>
       <a href="https://buymeacoffee.com/dadcybertips">Buy me a coffee</a>
@@ -59,7 +60,6 @@
       <a href="https://www.instagram.com/dadcybertips">Instagram</a>
       <a href="https://www.threads.com/@dadcybertips">Threads</a>
       <a href="mailto:info@dadcybertips.com">Email</a>
-      <a href="{{ root }}privacy.html">Privacy</a>
     </div>
     <p>© {{ site.time | date: "%Y" }} DadCyberTips by Gavin Marlowe</p>
   </footer>

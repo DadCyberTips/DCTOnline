@@ -2,7 +2,7 @@
 
 // Paste your Cloudflare Worker address between the quotes to turn the forms on.
 // While this is empty, forms open the visitor's own email app instead.
-const FORMS_URL = '';
+const FORMS_URL = 'https://workers.cyberdadcf-jam815.workers.dev/';
 const MY_EMAIL = 'info@dadcybertips.com';
 
 const TOPICS = {
@@ -110,6 +110,9 @@ document.querySelectorAll('[data-signup]').forEach(box => {
 const contact = document.getElementById('contact-form');
 if (contact) {
   const category = contact.elements.category;
+  // Links from other pages can choose the subject, such as services.html?about=Request+Data+Removal#contact
+  const about = new URLSearchParams(location.search).get('about');
+  if (about && [...(category.options || [])].some(o => o.value === about)) category.value = about;
   document.querySelectorAll('[data-category]').forEach(link =>
     link.addEventListener('click', () => { category.value = link.dataset.category; }));
   contact.addEventListener('submit', async event => {

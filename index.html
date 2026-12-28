@@ -17,11 +17,32 @@ description: Plain-English online safety for families from Gavin Marlowe, a dad 
     <h1>There's no <span class="lit">God&nbsp;Mode</span> for protecting your family.</h1>
     <p class="lead">There is a dad who does security for a living, and shares plain-English tips for keeping families safe online.</p>
     <a class="btn btn-primary" href="security-quiz.html">Find your weak spots</a>
-    <a class="btn" href="guides.html">Get the free guides</a>
+    <a class="btn" href="#tips">Get tips by email</a>
+    <p class="private">No ads, no trackers, never sold. <a href="#privacy">My privacy promise</a></p>
   </div>
   <div class="hero-dad">
     <img src="images/dad.webp" width="784" height="784" alt="">
     {% include joke.html %}
+  </div>
+</section>
+<section id="test-yourself">
+  <h2>Test yourself</h2>
+  <p>Two free ways to find out where your family stands.</p>
+  <div class="tests">
+    <div class="test t-quiz">
+      <p class="tag">About 5 minutes</p>
+      <h3>Security quiz</h3>
+      <p>Twelve questions about passwords, devices and habits at home.</p>
+      <p><b>You get:</b> a score out of 10 and the three things to fix first.</p>
+      <a class="btn btn-primary" href="security-quiz.html">Take the quiz</a>
+    </div>
+    <div class="test t-phish">
+      <p class="tag">Ages 6 to 65+</p>
+      <h3>Catch a phish</h3>
+      <p>One day of texts, emails and calls. Six are scams and six are real.</p>
+      <p><b>You get:</b> every red flag you missed, and what to do instead.</p>
+      <a class="btn btn-cyan" href="phish.html">Play the game</a>
+    </div>
   </div>
 </section>
 <section class="split">
@@ -34,11 +55,15 @@ description: Plain-English online safety for families from Gavin Marlowe, a dad 
     <a href="services.html">I need a real person to help</a>
   </div>
 </section>
-<section class="split">
-  <h2>How good are you at catching a phish?</h2>
-  <div>
-    <p>Play through one day of texts, emails and calls. Six are scams and six are real. There's a version for every age, from kids to grandparents.</p>
-    <a class="btn btn-primary" href="phish.html">Play the game</a>
+<section id="tips">
+  <div class="panel" data-signup="all"></div>
+</section>
+<section id="privacy">
+  <div class="promise-box">
+    <h2>Your privacy comes first</h2>
+    <p class="lead">I teach families to guard their information. I hold myself to the same rules with yours.</p>
+    {% include promises.html %}
+    <a class="btn btn-lime" href="privacy.html">Read the full privacy policy</a>
   </div>
 </section>
 <section>
@@ -60,13 +85,6 @@ description: Plain-English online safety for families from Gavin Marlowe, a dad 
     <a class="btn" href="class.html">See the class</a>
   </div>
 </section>
-<section class="split">
-  <h2>Got a team to train?</h2>
-  <div>
-    <p>There's a version of the phishing game for companies, with your logo, your departments and your own phishing examples.</p>
-    <a class="btn" href="business.html">See the business version</a>
-  </div>
-</section>
 {% if site.posts.size > 0 %}
 <section class="split">
   <h2>From the dad blog</h2>
@@ -77,6 +95,10 @@ description: Plain-English online safety for families from Gavin Marlowe, a dad 
   </ul>
 </section>
 {% endif %}
-<section>
-  <div class="panel" data-signup="all"></div>
+<section class="split">
+  <h2>Got a team to train?</h2>
+  <div>
+    <p>There's a version of the phishing game for companies, with your logo, your departments and your own phishing examples.</p>
+    <a class="btn" href="business.html">See the business version</a>
+  </div>
 </section>
