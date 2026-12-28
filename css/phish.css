@@ -38,8 +38,6 @@
 .scamname { color: var(--accent); }
 .howto { padding-left: 1.3rem; }
 .howto li { margin-bottom: .4rem; }
-.fields { display: flex; flex-wrap: wrap; gap: 0 1rem; }
-.fields .namefield { flex: 1 1 200px; }
 .card { background: var(--panel); border: 3px solid var(--line); padding: clamp(1rem, 3vw, 1.6rem); }
 .card > :last-child { margin-bottom: 0; }
 .personas { display: grid; gap: 1.1rem; }
@@ -47,11 +45,14 @@
 .persona-head p { margin: 0; }
 .persona-av { background: var(--accent); color: var(--bg); display: grid; flex: 0 0 52px; font: 400 2.2rem/1 var(--display); height: 52px; place-items: center; }
 .hint, .falsenote, .savenote { color: var(--muted); font-size: 1rem; }
-.welcome { align-items: center; display: flex; flex-wrap: wrap; gap: 1rem; justify-content: space-between; margin-bottom: 1.5rem; }
 
 .parents { border-left: 4px solid var(--mark); margin-block: 1.5rem; padding-left: 1.1rem; }
 .parents > b { color: var(--mark); display: block; font: 400 1.6rem/1.1 var(--display); margin-bottom: .4rem; }
 .parents p:last-child { margin-bottom: 0; }
+
+.intro .msg { margin-bottom: .5rem; }
+.intro .msg:empty { min-height: 0; }
+#emailNote { margin-top: -.6rem; }
 
 /* Playing */
 .play { align-items: start; display: grid; gap: 1.75rem 2.25rem; grid-template-columns: minmax(0, 5fr) minmax(0, 4fr); }

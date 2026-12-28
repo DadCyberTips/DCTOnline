@@ -1,5 +1,9 @@
 // A Day Online: the scam-spotting game on phish.html.
 // To change a scene, edit its text in GROUPS below.
+// To turn on emailed results, paste your Make.com webhook address between the quotes.
+// While it is empty, the email box stays hidden and players can still download their report.
+const RESULTS_URL = '';
+
 (() => {
 /* ---------- Mock-screen helpers ---------- */
 const H = (id, html, cls='') => `<span class="hot ${cls}" data-f="${id}" tabindex="0" role="button" aria-pressed="false">${html}</span>`;
@@ -836,17 +840,11 @@ GROUPS['thirties'] = {
 const ORDER = ['little-kids','teens','young-adults','thirties','adults','seniors'];
 const app = document.getElementById('app');
 let state = { g:null, i:-1, phase:'spot', results:[], run:null };
-let ASSIGN = null;
-try{ ASSIGN = JSON.parse(sessionStorage.getItem('adoAssign') || 'null'); }catch(err){}
-let playerName = ASSIGN ? ASSIGN.name : '';
-let playerTeam = ASSIGN ? ASSIGN.team : '';
+let playerEmail = '';
 const hexDec = h => { if(!/^([0-9a-f]{2})+$/.test(h)) return null; try{ return new TextDecoder('utf-8',{fatal:true}).decode(new Uint8Array(h.match(/../g).map(x=>parseInt(x,16)))); }catch(err){ return null; } };
-function decodeAssign(h){
-  const s = hexDec(h); if(!s) return null;
-  const [v, rid, name, team, group] = s.split('|');
-  if(v!=='1' || !name) return null;
-  return { rid: rid||'', name: name.slice(0,60), team: (team||'').slice(0,60), group: GROUPS[group] ? group : '' };
-}
+// Older personal links (#p-...) still open the right age group
+function linkGroup(h){ const g = (hexDec(h)||'').split('|')[4]; return GROUPS[g] ? g : ''; }
+
 const fl = s => s.f.map(([id,cat,label,why])=>({id,cat,label,why,ok:cat==='ok'}));
 const cats = g => g.kid ? KID_CATS : CATS;
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -873,11 +871,33 @@ function chrome(){
 
 function renderLanding(){
   document.title = 'How Good Are You at Catching a Phish? | DadCyberTips';
-  const welcome = ASSIGN ? `<div class="card welcome"><div><b>Welcome, ${esc(ASSIGN.name)}</b>${ASSIGN.team?` · Team ${esc(ASSIGN.team)}`:''}<br><span class="hint">Pick an age group to start. Your name and team are filled in on your report.</span></div><button class="btn" data-act="clear-assign">Not you?</button></div>` : '';
-  app.innerHTML = `${welcome}<h2>Pick a day</h2>
+  app.innerHTML = `<h2>Pick a day</h2>
     <div class="levels">${ORDER.map(k=>{ const g=GROUPS[k]; return `<a class="level" href="#${k}" style="--gc:var(${g.color})">
       <span class="ages">${g.ages}</span><span class="what"><b>${g.label}</b>${g.topics.join(', ')}</span><span class="go">Play as ${g.people.f.name} and ${g.people.m.name}</span></a>`; }).join('')}</div>
-    <p class="hint">Parents and teachers: play alongside kids and talk through each answer. For children under 6, read the Kids day aloud. The Teens day covers sextortion, so read the note there first. Every company, app and person is made up for practice. Your answers stay in your browser.</p>`;
+    <p class="hint">Parents and teachers: play alongside kids and talk through each answer. For children under 6, read the Kids day aloud. The Teens day covers sextortion, so read the note there first. Every company, app and person is made up for practice. Your answers stay in your browser.${RESULTS_URL ? ' If you ask for your results by email, only your score is sent.' : ''}</p>`;
+}
+
+// Results are only emailed to adults, so the site never collects a child's address
+const isMinor = g => g.kid || g===GROUPS.teens;
+const canEmail = g => RESULTS_URL && !isMinor(g);
+
+const BOOKS = {
+  'ai-scam-playbook': ['The AI Scam Playbook', 'https://payhip.com/b/4GiRH', 'How AI is being used in new scams, and how to protect your family.'],
+  'taking-back-control': ['Taking Back Control', 'https://payhip.com/b/zjgfh', 'Practical steps you can take today to reclaim your digital privacy.'],
+  'privacy-smart-kids': ['Raising Privacy-Smart Kids', 'https://payhip.com/b/G3m0Z', 'For parents: teach digital privacy and online safety to children of all ages.'],
+};
+const pickBook = (g, run) => isMinor(g) ? 'privacy-smart-kids' : run.blindKey==='data' ? 'taking-back-control' : 'ai-scam-playbook';
+
+// Only plain facts are sent. The wording and links of the email live in Make.com,
+// so nobody can misuse this address to send their own messages.
+async function emailResults(run){
+  const note = t => { const el = document.getElementById('emailStatus'); if(el) el.textContent = t; };
+  note('Sending your results...');
+  const ok = await send(RESULTS_URL, { email: playerEmail, source: 'Phish game results', group: run.group, score: run.score, max: run.max,
+    right_calls: run.correct, scams_caught: run.scamsCaught, real_trusted: run.realTrusted, flags_found: run.found, flags_total: run.total,
+    blind_spot: run.blindKey, book: run.book });
+  run.emailNote = ok ? `Your results are on the way to ${playerEmail}. If you don't see them soon, check your spam folder.` : "Your results couldn't be emailed. Download the report below instead.";
+  note(run.emailNote);
 }
 
 function renderIntro(g){
@@ -888,9 +908,10 @@ function renderIntro(g){
       <p class="lede">${g.intro}</p>
       <ol class="howto"><li>${g.kid?'Tap anything that looks tricky.':'Tap anything on the screen that looks off.'}</li><li>${g.kid?'Decide: tricky or OK?':'Decide: scam or safe?'}</li><li>${g.kid?'See what to watch for, and what to do.':'See every red flag, what you missed, and what to do instead.'}</li></ol>
       ${g.parents?`<div class="parents">${g.parents}</div>`:''}
-      <div class="fields"><label class="namefield" for="playerName">${g.kid?'Your first name (optional)':'Name for your report'}<input type="text" id="playerName" maxlength="60" autocomplete="name" value="${esc(playerName)}" ${ASSIGN?'readonly':''}></label>
-      ${g.kid?'':`<label class="namefield" for="playerTeam">Team<input type="text" id="playerTeam" maxlength="60" value="${esc(playerTeam)}" ${ASSIGN?'readonly':''}></label>`}</div>
-      ${ASSIGN?'<p class="hint" style="margin:-8px 0 18px">Filled in from your personal link.</p>':''}
+      ${canEmail(g)?`<label for="playerEmail">Email address for your results (optional)</label>
+      <input type="email" id="playerEmail" autocomplete="email" aria-describedby="emailNote" value="${esc(playerEmail)}">
+      <p class="hint" id="emailNote">I'll send your results and one book suggestion. That's it, unless you sign up for tips.</p>
+      <p class="msg" id="emailMsg" aria-live="polite"></p>`:''}
       <button class="btn btn-primary" data-act="start">Start at ${g.scenes[0].t}</button></div>
     <div class="card personas">${['f','m'].map(k=>{ const p=g.people[k]; return `<div class="persona-head"><div class="persona-av">${p.name[0]}</div><div><h3>${p.name}, ${p.age}</h3><p>${p.blurb}</p></div></div>`; }).join('')}
       <p class="hint">You'll switch between them through the day: 6 moments each.</p></div></section>`;
@@ -953,11 +974,12 @@ function buildRun(g){
   const total = scenes.reduce((a,x)=>a+x.total,0);
   return {
     id: Date.now().toString(36) + Math.random().toString(36).slice(2,6), at: Date.now(),
-    group: state.g, groupLabel: g.label, name: playerName, team: playerTeam, rid: ASSIGN ? ASSIGN.rid : '',
+    group: state.g, groupLabel: g.label,
     score: score(), max: g.scenes.length*10 + total*5,
     correct: scenes.filter(x=>x.correct).length, of: scenes.length,
     scamsCaught: scenes.filter(x=>x.v==='scam'&&x.correct).length, realTrusted: scenes.filter(x=>x.v==='safe'&&x.correct).length,
     found: scenes.reduce((a,x)=>a+x.found,0), total, falseAlarms: scenes.reduce((a,x)=>a+x.falseAlarms,0),
+    blindKey: sorted[0] && sorted[0][1].hit < sorted[0][1].all ? sorted[0][0] : 'none',
     blindSpot: sorted[0] && sorted[0][1].hit < sorted[0][1].all ? C[sorted[0][0]][0] : '',
     byCat: sorted.map(([c,v])=>({cat:c, label:C[c][0], tip:C[c][1], hit:v.hit, all:v.all})),
     scenes
@@ -971,7 +993,7 @@ function reportRows(run){
 }
 
 function reportText(run){
-  const L = [`A Day Online report: ${run.groupLabel}`, run.name?`Player: ${run.name}`:'', run.team?`Team: ${run.team}`:'', `Completed: ${fmtDate(run.at)}`, '',
+  const L = [`A Day Online report: ${run.groupLabel}`, `Completed: ${fmtDate(run.at)}`, '',
     `Score: ${run.score} / ${run.max}`, `Right calls: ${run.correct}/${run.of} (scams caught ${run.scamsCaught}/6, real ones trusted ${run.realTrusted}/6)`,
     `Red flags spotted: ${run.found}/${run.total}`, `False alarms: ${run.falseAlarms}`, run.blindSpot?`Biggest blind spot: ${run.blindSpot}`:'', '', 'Moment by moment:'];
   run.scenes.forEach(x=>L.push(`${x.t}  ${x.name} (${x.v==='scam'?'scam':'real'}): ${x.correct?'right':'wrong'}${x.v==='scam'?`, ${x.found}/${x.total} flags`:''}${x.missed.length?`. Missed: ${x.missed.join('; ')}`:''}`));
@@ -981,7 +1003,7 @@ function reportText(run){
 function reportHTML(run){
   const css = `body{font:15px/1.5 "Segoe UI",system-ui,sans-serif;color:#16212a;background:#fff;max-width:900px;margin:32px auto;padding:0 20px}h1{font-size:26px;margin:0 0 4px}h2{font-size:18px;margin:28px 0 8px}.meta{color:#5a6773;font-size:13px}.tiles{display:flex;flex-wrap:wrap;gap:24px;margin:16px 0}.tiles div{color:#5a6773;font-size:13px}.tiles b{display:block;font-size:24px;color:#16212a}table{width:100%;border-collapse:collapse;font-size:14px}th{text-align:left;font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:#5a6773;border-bottom:1px solid #d4dbe2;padding:6px 8px}td{border-bottom:1px solid #d4dbe2;padding:8px;vertical-align:top}.miss{color:#c4441d;font-weight:700}.good{color:#2c7a4c;font-weight:700}li{margin-bottom:6px}`;
   return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>A Day Online report</title><style>${css}</style></head><body>
-<h1>A Day Online report: ${esc(run.groupLabel)}</h1><div class="meta">${run.name?esc(run.name)+' · ':''}${run.team?'Team '+esc(run.team)+' · ':''}Completed ${esc(fmtDate(run.at))}</div>
+<h1>A Day Online report: ${esc(run.groupLabel)}</h1><div class="meta">Completed ${esc(fmtDate(run.at))}</div>
 <div class="tiles"><div><b>${run.score} / ${run.max}</b>score</div><div><b>${run.correct}/${run.of}</b>right calls</div><div><b>${run.scamsCaught}/6</b>scams caught</div><div><b>${run.realTrusted}/6</b>real ones trusted</div><div><b>${run.found}/${run.total}</b>red flags spotted</div><div><b>${run.falseAlarms}</b>false alarms</div></div>
 ${run.blindSpot?`<p><b>Biggest blind spot:</b> ${esc(run.blindSpot)}</p>`:''}
 <h2>Moment by moment</h2><table><tr><th>Time</th><th>Moment</th><th>Was it</th><th>Your call</th><th>Flags</th><th>Missed</th></tr>${reportRows(run)}</table>
@@ -997,28 +1019,34 @@ function saveFile(filename, data, mime){
 function flash(t){ const el=document.getElementById('flash'); if(el){ el.textContent=t; } }
 
 function renderSummary(g){
-  if(!state.run)state.run = buildRun(g);
+  if(!state.run){ state.run = buildRun(g); state.run.book = pickBook(g, state.run); state.run.isNew = true; }
   const run = state.run;
   const rows = run.byCat.map(c=>{ const pct=Math.round(c.hit/c.all*100); return `<div class="bar-row ${pct<60?'weak':''}"><div class="lbl">${c.label}<span>${c.hit}/${c.all}</span></div><div class="track"><div class="fill" style="width:${pct}%"></div></div></div>`; }).join('');
   const nextG = ORDER[(ORDER.indexOf(state.g)+1)%ORDER.length];
   app.innerHTML = `<section class="summary">
     <div class="card sum-hero"><div class="big">${run.score}<small> / ${run.max}</small></div>
-      <div><h2>${g.kid?'Great job finishing the day':'End of the day'}${run.name?', '+esc(run.name):''}${g.kid?'!':'.'}</h2>
+      <div><h2>${g.kid?'Great job finishing the day':'End of the day'}${g.kid?'!':'.'}</h2>
       <p class="hint">${run.blindSpot ? `Biggest blind spot: <b>${run.blindSpot.toLowerCase()}</b>.` : 'You caught every type of red flag.'}</p>
       <div class="stats"><div><b>${run.correct}/${run.of}</b>right calls</div><div><b>${run.scamsCaught}/6</b>scams caught</div><div><b>${run.realTrusted}/6</b>real ones trusted</div><div><b>${run.found}/${run.total}</b>red flags spotted</div><div><b>${run.falseAlarms}</b>false alarms</div></div></div></div>
     <div class="card"><div class="toolbar"><h3 style="margin:0">Your report</h3><div class="actions">
       <button class="btn btn-primary" data-act="dl-report">Download report</button><button class="btn" data-act="copy-report">Copy summary</button></div></div>
-      <p class="hint">This report stays on your device. Download it to keep a copy.</p><p class="savenote" id="flash" aria-live="polite"></p>
+      <p class="hint" id="emailStatus" aria-live="polite">${run.emailNote || 'This report stays on your device. Download it to keep a copy.'}</p><p class="savenote" id="flash" aria-live="polite"></p>
       <textarea id="copyText" hidden readonly style="width:100%;min-height:160px;font:13px var(--mono)"></textarea>
       <div class="tablewrap"><table class="report-table"><thead><tr><th>Time</th><th>Moment</th><th>Was it</th><th>Your call</th><th>Flags</th><th>What you missed</th></tr></thead><tbody>${reportRows(run)}</tbody></table></div></div>
     <div class="grid2">
       <div class="card"><h3>Red flags by type</h3><div class="bars">${rows}</div></div>
       <div class="card"><h3>${g.kid?'Remember':'Your pocket checklist'}</h3><ul class="cheat">${run.byCat.map(c=>`<li><b>${c.label}</b><span>${c.tip}</span></li>`).join('')}</ul></div>
     </div>
-    <div class="card" id="phish-signup"${g.kid || state.g==='teens' ? ' hidden' : ''}></div>
+    <div class="card"><h3>Read next: ${BOOKS[run.book][0]}</h3><p>${BOOKS[run.book][2]}</p><a class="btn btn-primary" href="${BOOKS[run.book][1]}">See the book</a></div>
+    <div class="card" id="phish-signup"${isMinor(g) ? ' hidden' : ''}></div>
     <div class="actions"><button class="btn btn-primary" data-act="restart">Play this day again</button><a class="btn" href="#${nextG}">Try ${GROUPS[nextG].label}</a><a class="btn" href="#" >All age groups</a></div></section>`;
   // Mailing list signup is for grown-ups only
-  if(!g.kid && state.g!=='teens') renderSignup(document.getElementById('phish-signup'), { title:'Want to stay ahead of new scams?', checked:['scams'], source:'Phish game' });
+  if(!isMinor(g)){
+    renderSignup(document.getElementById('phish-signup'), { title:'Want to stay ahead of new scams?', checked:['scams'], source:'Phish game' });
+    document.getElementById('signup-email').value = playerEmail;
+  }
+  if(run.isNew && canEmail(g) && playerEmail) emailResults(run);
+  run.isNew = false;
 }
 
 /* ---------- Routing and events ---------- */
@@ -1038,9 +1066,7 @@ function toTop(){ document.getElementById('game').scrollIntoView(); }
 function route(){
   let h = location.hash.slice(1);
   if(h.startsWith('p-')){
-    const a = decodeAssign(h.slice(2));
-    if(a){ ASSIGN = a; playerName = a.name; playerTeam = a.team; try{ sessionStorage.setItem('adoAssign', JSON.stringify(a)); }catch(err){} }
-    if(a && a.group){ location.replace('#' + a.group); return; }
+    const old = linkGroup(h.slice(2)); if(old){ location.replace('#' + old); return; }
     h = '';
   }
   state = { g: GROUPS[h] ? h : null, i:-1, phase:'spot', results:[], run:null };
@@ -1065,8 +1091,9 @@ app.addEventListener('click', async e=>{
     return;
   }
   if(act==='dl-report'){ const r=state.run; saveFile(`a-day-online-${r.group}-${new Date(r.at).toISOString().slice(0,10)}.html`, reportHTML(r), 'text/html'); return; }
-  if(act==='start'){ const n=document.getElementById('playerName'), t=document.getElementById('playerTeam'); playerName = n ? n.value.trim().slice(0,60) : ''; if(t) playerTeam = t.value.trim().slice(0,60); state.i=0; state.phase='spot'; }
-  if(act==='clear-assign'){ ASSIGN=null; playerName=''; playerTeam=''; try{ sessionStorage.removeItem('adoAssign'); }catch(err){} location.hash=''; return; }
+  if(act==='start'){ const box = document.getElementById('playerEmail');
+    if(box){ playerEmail = box.value.trim(); if(playerEmail && !isEmail(playerEmail)){ document.getElementById('emailMsg').textContent = 'Please check that email address, or leave it blank.'; box.focus(); return; } }
+    state.i=0; state.phase='spot'; }
   if(act==='verdict'){
     const s = g.scenes[state.i], flags = fl(s);
     const marked = [...document.querySelectorAll('#stage .hot.marked')].map(x=>x.dataset.f);
