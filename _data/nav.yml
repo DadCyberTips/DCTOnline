@@ -1,4 +1,5 @@
 - { name: Quiz, url: security-quiz.html }
+- { name: Catch a phish, url: phish.html }
 - { name: Free guides, url: guides.html }
 - { name: Books, url: books.html }
 - { name: Class, url: class.html }

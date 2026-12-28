@@ -23,6 +23,8 @@
   <link rel="icon" href="{{ root }}images/favicon.png">
   <link rel="alternate" type="application/atom+xml" title="DadCyberTips Blog" href="{{ root }}feed.xml">
   <link rel="stylesheet" href="{{ root }}css/site.css">
+  {% for c in page.css %}<link rel="stylesheet" href="{{ root }}css/{{ c }}.css">
+  {% endfor %}
   {% include schema.html summary=summary canonical=canonical %}
 </head>
 <body>
