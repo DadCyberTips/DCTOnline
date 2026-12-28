@@ -8,30 +8,65 @@ description: Practical, no-jargon family cybersecurity tips from Gavin Marlowe.
 <section>
   <h1>The dad blog</h1>
   <p class="lead">Practical family cybersecurity, no jargon.</p>
-  <div class="chips" role="group" aria-label="Filter by category">
+  <div class="blog-tools">
+    <label>Search<input type="search" id="find" autocomplete="off"></label>
+    <label>Sort<select id="sort">
+      <option value="new">Newest first</option>
+      <option value="old">Oldest first</option>
+      <option value="az">Title, A to Z</option>
+      <option value="short">Quickest read</option>
+    </select></label>
+  </div>
+  <div class="chips" role="group" aria-label="Topic">
     <button type="button" data-cat="" aria-pressed="true">All</button>
     {% for c in cats %}<button type="button" data-cat="{{ c | escape }}" aria-pressed="false">{{ c | escape }}</button>
     {% endfor %}
   </div>
+  <p class="meta" id="count" aria-live="polite">{{ site.posts | size }} posts</p>
   <ul class="rows" id="posts">
-    {% for post in site.posts %}
-    <li data-cat="{{ post.category | escape }}" data-slug="{{ post.slug }}">
+    {% for post in site.posts %}{% assign words = post.content | strip_html | number_of_words %}
+    <li data-cat="{{ post.category | escape }}" data-slug="{{ post.slug }}" data-date="{{ post.date | date: '%Y-%m-%d' }}" data-words="{{ words }}">
       <h2 class="h3"><a href="{{ post.url | remove_first: '/blog/' }}">{{ post.title }}</a></h2>
       <p>{{ post.intro | default: post.excerpt | markdownify | strip_html | truncatewords: 45 }}</p>
-      <p class="meta">{{ post.date | date: "%B %-d, %Y" }}{% if post.category %} in {{ post.category }}{% endif %}</p>
+      <p class="meta">{{ post.date | date: "%B %-d, %Y" }}{% if post.category %} in {{ post.category }}{% endif %}. {{ words | divided_by: 220 | floor | plus: 1 }} minute read.</p>
     </li>
     {% endfor %}
   </ul>
 </section>
 <script>
   (function () {
-    var posts = document.querySelectorAll('#posts li'), chips = document.querySelectorAll('.chips button');
+    var list = document.getElementById('posts'), posts = [].slice.call(list.children), chips = document.querySelectorAll('.chips button');
+    var find = document.getElementById('find'), sort = document.getElementById('sort'), cat = '', full = {};
+    var title = function (p) { return p.querySelector('a').textContent; };
+    var orders = {
+      new: function (a, b) { return b.dataset.date.localeCompare(a.dataset.date); },
+      old: function (a, b) { return a.dataset.date.localeCompare(b.dataset.date); },
+      az: function (a, b) { return title(a).localeCompare(title(b)); },
+      short: function (a, b) { return a.dataset.words - b.dataset.words; }
+    };
+    function update() {
+      var words = find.value.toLowerCase().split(/\s+/), shown = 0;
+      posts.sort(orders[sort.value]).forEach(function (p) {
+        var text = (p.textContent + ' ' + (full[p.dataset.slug] || '')).toLowerCase();
+        p.hidden = (cat && p.dataset.cat !== cat) || !words.every(function (w) { return text.indexOf(w) > -1; });
+        if (!p.hidden) shown++;
+        list.appendChild(p);
+      });
+      document.getElementById('count').textContent = shown ? shown + (shown === 1 ? ' post' : ' posts') : 'No posts match. Try another word or topic.';
+    }
     chips.forEach(function (chip) {
       chip.addEventListener('click', function () {
+        cat = chip.dataset.cat;
         chips.forEach(function (c) { c.setAttribute('aria-pressed', c === chip); });
-        posts.forEach(function (p) { p.hidden = Boolean(chip.dataset.cat) && p.dataset.cat !== chip.dataset.cat; });
+        update();
       });
     });
+    // The full text of every post loads the first time someone searches
+    find.addEventListener('focus', function () {
+      fetch('search.json').then(function (r) { return r.json(); }).then(function (all) { full = all; update(); }).catch(function () {});
+    }, { once: true });
+    find.addEventListener('input', update);
+    sort.addEventListener('change', update);
     // Old shared links looked like /blog/#post-name
     posts.forEach(function (p) { if (location.hash === '#' + p.dataset.slug) location.replace(p.querySelector('a').href); });
   })();

@@ -1,8 +1,6 @@
 // A Day Online: the scam-spotting game on phish.html.
 // To change a scene, edit its text in GROUPS below.
-// To turn on emailed results, paste your Make.com webhook address between the quotes.
-// While it is empty, the email box stays hidden and players can still download their report.
-const RESULTS_URL = '';
+// Emailed results turn on when FORMS_URL is set in site.js. Until then the email box stays hidden.
 
 (() => {
 /* ---------- Mock-screen helpers ---------- */
@@ -856,7 +854,7 @@ function chrome(){
   const g = GROUPS[state.g];
   document.getElementById('phish-head').hidden = !!g;
   document.getElementById('phish-bar').hidden = !g;
-  document.querySelectorAll('.dad-band, #phish-business').forEach(el => { el.hidden = !!g; }); // no jokes in the middle of a scam
+  document.querySelectorAll('.joke-line, #phish-business').forEach(el => { el.hidden = !!g; }); // no jokes in the middle of a scam
   const wrap = document.getElementById('game');
   wrap.className = g && g.kid ? 'g-kids' : '';
   if(g) wrap.style.setProperty('--accent', `var(${g.color})`); else wrap.style.removeProperty('--accent');
@@ -875,12 +873,12 @@ function renderLanding(){
   app.innerHTML = `<h2>Pick a day</h2>
     <div class="levels">${ORDER.map(k=>{ const g=GROUPS[k]; return `<a class="level" href="#${k}" style="--gc:var(${g.color})">
       <span class="ages">${g.ages}</span><span class="what"><b>${g.label}</b>${g.topics.join(', ')}</span><span class="go">Play as ${g.people.f.name} and ${g.people.m.name}</span></a>`; }).join('')}</div>
-    <p class="hint">Parents and teachers: play alongside kids and talk through each answer. For children under 6, read the Kids day aloud. The Teens day covers sextortion, so read the note there first. Every company, app and person is made up for practice. Your answers stay in your browser.${RESULTS_URL ? ' If you ask for your results by email, only your score is sent.' : ''}</p>`;
+    <p class="hint">Parents and teachers: play alongside kids and talk through each answer. For children under 6, read the Kids day aloud. The Teens day covers sextortion, so read the note there first. Every company, app and person is made up for practice. Your answers stay in your browser.${FORMS_URL ? ' If you ask for your results by email, only your score is sent.' : ''}</p>`;
 }
 
 // Results are only emailed to adults, so the site never collects a child's address
 const isMinor = g => g.kid || g===GROUPS.teens;
-const canEmail = g => RESULTS_URL && !isMinor(g);
+const canEmail = g => FORMS_URL && !isMinor(g);
 
 const BOOKS = {
   'ai-scam-playbook': ['The AI Scam Playbook', 'https://payhip.com/b/4GiRH', 'How AI is being used in new scams, and how to protect your family.'],
@@ -889,12 +887,12 @@ const BOOKS = {
 };
 const pickBook = (g, run) => isMinor(g) ? 'privacy-smart-kids' : run.blindKey==='data' ? 'taking-back-control' : 'ai-scam-playbook';
 
-// Only plain facts are sent. The wording and links of the email live in Make.com,
+// Only plain facts are sent. The wording and links of the email live in the Cloudflare Worker,
 // so nobody can misuse this address to send their own messages.
 async function emailResults(run){
   const note = t => { const el = document.getElementById('emailStatus'); if(el) el.textContent = t; };
   note('Sending your results...');
-  const ok = await send(RESULTS_URL, { email: playerEmail, source: 'Phish game results', group: run.group, score: run.score, max: run.max,
+  const ok = await send('results', { email: playerEmail, group: run.group, score: run.score, max: run.max,
     right_calls: run.correct, scams_caught: run.scamsCaught, real_trusted: run.realTrusted, flags_found: run.found, flags_total: run.total,
     blind_spot: run.blindKey, book: run.book });
   run.emailNote = ok ? `Your results are on the way to ${playerEmail}. If you don't see them soon, check your spam folder.` : "Your results couldn't be emailed. Download the report below instead.";

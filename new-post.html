@@ -1,0 +1,72 @@
+---
+layout: default
+title: New blog post
+sitemap: false
+noindex: true
+---
+{% assign cats = site.posts | map: "category" | compact | uniq | sort %}
+<section class="narrow">
+  <h1>New blog post</h1>
+  <p class="lead">Fill this in, download the post, then drop it into GitHub. It's live a minute or two after you commit.</p>
+  <p class="note">Nothing here is sent anywhere. Only someone signed in to your GitHub account can publish.</p>
+  <form id="post" novalidate>
+    <label for="p-file">Start from a file (optional .md or .txt)</label>
+    <p><input type="file" id="p-file" accept=".md,.markdown,.txt"></p>
+    <label for="p-title">Title</label><input type="text" id="p-title">
+    <label for="p-cat">Topic</label><input type="text" id="p-cat" list="cats" autocomplete="off">
+    <datalist id="cats">{% for c in cats %}<option value="{{ c | escape }}">{% endfor %}</datalist>
+    <label for="p-date">Date</label><input type="date" id="p-date">
+    <label for="p-intro">Short summary for the blog list</label><textarea id="p-intro" rows="3"></textarea>
+    <label for="p-body">Post</label><textarea id="p-body" rows="18" style="max-width:none"></textarea>
+    <p class="meta">Start a heading with ##, a bullet with -, wrap **bold** in two stars, and write links as [words](https://address).</p>
+    <p class="msg" aria-live="polite"></p>
+    <button class="btn btn-primary" type="submit">1. Download the post</button>
+    <a class="btn" href="https://github.com/DadCyberTips/Dadcybertips/upload/main/_posts" target="_blank" rel="noopener">2. Open GitHub to upload it</a>
+  </form>
+</section>
+<script>
+  (function () {
+    var $ = function (id) { return document.getElementById(id); }, form = $('post'), msg = form.querySelector('.msg');
+    var now = new Date(), two = function (n) { return ('0' + n).slice(-2); };
+    var today = now.getFullYear() + '-' + two(now.getMonth() + 1) + '-' + two(now.getDate());
+    $('p-date').value = today;
+    function say(text, ok) { msg.textContent = text; msg.classList.toggle('ok', Boolean(ok)); }
+    // Reads a file or pasted text that already has the settings block at the top
+    function load(text, name) {
+      text = text.replace(/\r\n/g, '\n').replace(/^\uFEFF/, '');
+      var block = text.match(/^---\n([\s\S]*?)\n---\n?([\s\S]*)$/), day = (name || '').match(/^(\d{4}-\d{2}-\d{2})-/);
+      var get = function (key) {
+        var m = block && block[1].match(new RegExp('^' + key + ':[ \\t]*(.*)$', 'm')); if (!m) return '';
+        try { return /^"/.test(m[1]) ? JSON.parse(m[1].trim()) : m[1].trim(); } catch (e) { return m[1].replace(/^"|"$/g, ''); }
+      };
+      var body = (block ? block[2] : text).trim(), head = body.match(/^# +(.+)\n*/);
+      $('p-title').value = get('title') || (head ? head[1].trim() : $('p-title').value);
+      if (head) body = body.slice(head[0].length);
+      if (get('category')) $('p-cat').value = get('category');
+      if (get('intro')) $('p-intro').value = get('intro');
+      if (day) $('p-date').value = day[1];
+      $('p-body').value = body;
+    }
+    $('p-file').addEventListener('change', function () {
+      var file = this.files[0]; if (!file) return;
+      file.text().then(function (text) { load(text, file.name); say('Loaded ' + file.name + '. Check the details below.', true); });
+    });
+    form.addEventListener('submit', function (event) {
+      event.preventDefault();
+      if (/^---\r?\n/.test($('p-body').value)) load($('p-body').value);
+      var title = $('p-title').value.trim(), body = $('p-body').value.trim(), date = $('p-date').value, cat = $('p-cat').value.trim();
+      if (!title) return say('Add a title.');
+      if (!cat) return say('Pick a topic, or type a new one.');
+      if (!date) return say('Pick a date.');
+      if (date > today) return say('Use today or an earlier date. GitHub may hold back posts with a future date.');
+      if (!body) return say('Add the post itself.');
+      var quote = function (s) { return JSON.stringify(s.replace(/\s+/g, ' ')); };
+      var slug = title.toLowerCase().normalize('NFKD').replace(/['\u2019\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 70).replace(/-$/, '');
+      var intro = $('p-intro').value.trim(), name = date + '-' + (slug || 'post') + '.md';
+      var text = ['---', 'layout: post', 'title: ' + quote(title), 'category: ' + (/^[\w][\w &-]*$/.test(cat) ? cat : quote(cat))].concat(intro ? ['intro: ' + quote(intro)] : [], '---', body, '').join('\n');
+      var a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([text], { type: 'text/markdown' })); a.download = name;
+      document.body.appendChild(a); a.click(); a.remove();
+      say('Downloaded ' + name + '. Now open GitHub, drop the file in and commit.', true);
+    });
+  })();
+</script>

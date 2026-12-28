@@ -1,9 +1,16 @@
-- { name: Quiz, url: security-quiz.html }
-- { name: Catch a phish, url: phish.html }
-- { name: Free guides, url: guides.html }
-- { name: Books, url: books.html }
-- { name: Class, url: class.html }
-- { name: Work with me, url: services.html }
-- { name: For business, url: business.html }
-- { name: About, url: about.html }
+# The menu. An entry with "links" becomes a drop-down.
+- name: Test yourself
+  links:
+    - { name: Security quiz, url: security-quiz.html }
+    - { name: Catch a phish, url: phish.html }
+- name: Learn
+  links:
+    - { name: Free guides, url: guides.html }
+    - { name: Books, url: books.html }
+    - { name: Live class, url: class.html }
 - { name: Blog, url: blog/ }
+- name: Work with me
+  links:
+    - { name: Coaching and talks, url: services.html }
+    - { name: For business, url: business.html }
+- { name: About, url: about.html }

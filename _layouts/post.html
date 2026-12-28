@@ -11,8 +11,12 @@ layout: default
 <article class="post">
   <p><a href="../../blog/">Back to the blog</a></p>
   <h1>{{ page.title }}</h1>
-  <p class="meta">{{ page.date | date: "%B %-d, %Y" }} in {{ page.category | default: "Other" }}</p>
+  <p class="meta">{{ page.date | date: "%B %-d, %Y" }} in {{ page.category | default: "Other" }}. {{ content | strip_html | number_of_words | divided_by: 220 | floor | plus: 1 }} minute read.</p>
   <div class="post-body">{{ body }}</div>
+  {% if page.previous or page.next %}<div class="more-posts">
+    {% if page.previous %}<a href="../../{{ page.previous.url | remove_first: '/' }}"><span>Older</span>{{ page.previous.title }}</a>{% endif %}
+    {% if page.next %}<a href="../../{{ page.next.url | remove_first: '/' }}"><span>Newer</span>{{ page.next.title }}</a>{% endif %}
+  </div>{% endif %}
 </article>
 <section class="split">
   <h2>How safe is your family online?</h2>

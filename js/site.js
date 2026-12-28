@@ -1,6 +1,9 @@
 // Shared by every page: menu, dad jokes, contact form and mailing list signup.
-const CONTACT_URL = 'https://hook.us2.make.com/ojmt2rjmx8lhejmt1o9n8nfiwjz4vsml';
-const SIGNUP_URL = 'https://hook.us2.make.com/bsksqjoatho6opxrxhmzpj5t5jmc5dgi';
+
+// Paste your Cloudflare Worker address between the quotes to turn the forms on.
+// While this is empty, forms open the visitor's own email app instead.
+const FORMS_URL = '';
+const MY_EMAIL = 'info@dadcybertips.com';
 
 const TOPICS = {
   passwords: 'Passwords and logins',
@@ -27,21 +30,27 @@ const JOKES = [
 
 const isEmail = text => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(text);
 
-// Sends to Make.com, which saves to Notion. Tries twice before giving up.
-async function send(url, data) {
+// type is 'signup', 'contact' or 'results'. Tries twice before giving up.
+async function send(type, data) {
   for (let attempt = 1; attempt <= 2; attempt++) {
     try {
-      const response = await fetch(url, {
+      const response = await fetch(FORMS_URL, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ ...data, timestamp: new Date().toISOString() })
+        body: JSON.stringify({ type, ...data })
       });
       if (response.ok) return true;
+      if (response.status < 500) return false;
     } catch (err) { console.error('Send failed:', err); }
     if (attempt === 1) await new Promise(done => setTimeout(done, 2000));
   }
   return false;
 }
+
+function openEmail(subject, body) {
+  location.href = `mailto:${MY_EMAIL}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+}
+const EMAIL_NOTE = `Your email app should open with a message ready to send. If it doesn't, write to ${MY_EMAIL}.`;
 
 function say(el, text, ok) {
   el.textContent = text;
@@ -73,15 +82,16 @@ function renderSignup(box, { title = 'Get tips by email', checked = [], source =
     const topics = [...form.querySelectorAll('[name=topic]:checked')].map(el => el.value);
     if (!isEmail(email)) return say(msg, 'Please enter a valid email address.');
     if (!topics.length) return say(msg, 'Please pick at least one topic.');
+    if (!FORMS_URL) {
+      openEmail('Add me to your tips list', `Please add ${email} to your tips list.\n\nTopics: ${topics.map(t => TOPICS[t]).join(', ')}`);
+      return say(msg, EMAIL_NOTE, true);
+    }
     button.disabled = true;
     say(msg, 'Sending...', true);
     const bot = form.elements.website.value; // people never see this field
-    const sent = bot || await send(SIGNUP_URL, {
-      email, ...extra, source, category: source === 'Quiz' ? 'Quiz' : 'Signup',
-      topics: topics.join(', '), subscribed: true
-    });
+    const sent = bot || await send('signup', { email, topics, source, ...extra });
     if (sent) {
-      box.innerHTML = '<h2 tabindex="-1">You\'re on the list</h2><p>Thanks for looking out for your family. Talk soon. Gavin</p>';
+      box.innerHTML = '<h2 tabindex="-1">One more step</h2><p>Check your inbox and click the link to confirm. If you don\'t see it, look in your spam folder. Thanks for looking out for your family. Gavin</p>';
       box.querySelector('h2').focus();
     } else {
       button.disabled = false;
@@ -109,14 +119,32 @@ if (contact) {
     const data = Object.fromEntries([...new FormData(contact)].map(([key, value]) => [key, value.trim()]));
     if (!data.name || !data.category) return say(msg, 'Please add your name and choose what this is about.');
     if (!isEmail(data.email)) return say(msg, 'Please enter a valid email address.');
+    if (!FORMS_URL) {
+      openEmail(data.category, [data.comments, '', data.name, data.organization, data.phone].filter((line, i) => line || i === 1).join('\n'));
+      return say(msg, EMAIL_NOTE, true);
+    }
     button.disabled = true;
     say(msg, 'Sending...', true);
-    const sent = await send(CONTACT_URL, { ...data, source: 'Contact Form' });
+    const sent = await send('contact', data);
     button.disabled = false;
     if (sent) contact.reset();
     say(msg, sent ? `Thanks, ${data.name.split(' ')[0]}! Your message was sent.` : 'That didn\'t go through. Please try again in a minute.', sent);
   });
 }
+
+// Drop-down menus: click to open, Escape or a click elsewhere to close
+const groups = [...document.querySelectorAll('nav .group > button')];
+const closeGroups = except => groups.forEach(b => { if (b !== except) b.setAttribute('aria-expanded', 'false'); });
+groups.forEach(b => b.addEventListener('click', () => {
+  closeGroups(b);
+  b.setAttribute('aria-expanded', b.getAttribute('aria-expanded') !== 'true');
+}));
+document.addEventListener('click', event => { if (!event.target.closest('nav .group')) closeGroups(); });
+document.addEventListener('keydown', event => {
+  if (event.key !== 'Escape') return;
+  const open = groups.find(b => b.getAttribute('aria-expanded') === 'true');
+  if (open) { closeGroups(); open.focus(); }
+});
 
 const menu = document.querySelector('.menu');
 menu.addEventListener('click', () => {

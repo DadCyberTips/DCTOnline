@@ -1,4 +1,5 @@
 {% comment %}root is the path back to the top folder, so the site works on any address{% endcomment %}
+{% assign build = site.time | date: "%s" %}
 {% assign parts = page.url | append: "x" | split: "/" %}
 {% capture root %}{% for p in parts offset: 2 %}../{% endfor %}{% endcapture %}
 {% if root == "" %}{% assign root = "./" %}{% endif %}
@@ -22,8 +23,8 @@
   {% if page.noindex %}<meta name="robots" content="noindex, nofollow, noarchive, nosnippet">{% endif %}
   <link rel="icon" href="{{ root }}images/favicon.png">
   <link rel="alternate" type="application/atom+xml" title="DadCyberTips Blog" href="{{ root }}feed.xml">
-  <link rel="stylesheet" href="{{ root }}css/site.css">
-  {% for c in page.css %}<link rel="stylesheet" href="{{ root }}css/{{ c }}.css">
+  <link rel="stylesheet" href="{{ root }}css/site.css?v={{ build }}">
+  {% for c in page.css %}<link rel="stylesheet" href="{{ root }}css/{{ c }}.css?v={{ build }}">
   {% endfor %}
   {% include schema.html summary=summary canonical=canonical %}
 </head>
@@ -33,20 +34,23 @@
     <a class="logo" href="{{ root }}"><img src="{{ root }}images/logo-sign.webp" width="580" height="164" alt="DadCyberTips home"></a>
     <button type="button" class="menu" aria-expanded="false" aria-controls="nav">Menu</button>
     <nav id="nav" aria-label="Main">
-      {% for item in site.data.nav %}<a href="{{ root }}{{ item.url }}"{% if page.nav == item.name %} aria-current="page"{% elsif item.name == "Blog" and page.url contains "/blog/" %} aria-current="page"{% endif %}>{{ item.name }}</a>
-      {% endfor %}
+      {% for item in site.data.nav %}{% if item.links %}{% assign here = false %}{% for l in item.links %}{% if l.name == page.nav %}{% assign here = true %}{% endif %}{% endfor %}<div class="group">
+        <button type="button" aria-expanded="false"{% if here %} class="here"{% endif %}>{{ item.name }}</button>
+        <div class="sub">{% for l in item.links %}<a href="{{ root }}{{ l.url }}"{% if l.name == page.nav %} aria-current="page"{% endif %}>{{ l.name }}</a>{% endfor %}</div>
+      </div>
+      {% else %}<a href="{{ root }}{{ item.url }}"{% if item.name == page.nav %} aria-current="page"{% elsif item.name == "Blog" and page.url contains "/blog/" %} aria-current="page"{% endif %}>{{ item.name }}</a>
+      {% endif %}{% endfor %}
     </nav>
   </header>
   <main id="main">
 {{ content }}
   </main>
-  {% unless page.url == "/" or page.url == "/index.html" %}
-  <aside class="dad-band">
-    <img src="{{ root }}images/dad.webp" width="784" height="784" alt="" loading="lazy">
-    {% include joke.html %}
-  </aside>
-  {% endunless %}
   <footer>
+    {% unless page.url == "/" or page.url == "/index.html" %}<div class="joke-line" data-joke>
+      <img src="{{ root }}images/dad.webp" width="44" height="44" alt="">
+      <div><p class="joke-q"></p><p class="joke-a" aria-live="polite"></p></div>
+      <button type="button">Go on, tell me</button>
+    </div>{% endunless %}
     <div class="foot">
       <a href="https://dadcybertips-shop.fourthwall.com">Merch</a>
       <a href="https://buymeacoffee.com/dadcybertips">Buy me a coffee</a>
@@ -59,8 +63,8 @@
     </div>
     <p>© {{ site.time | date: "%Y" }} DadCyberTips by Gavin Marlowe</p>
   </footer>
-  <script src="{{ root }}js/site.js"></script>
-  {% for s in page.js %}<script src="{{ root }}js/{{ s }}.js"></script>
+  <script src="{{ root }}js/site.js?v={{ build }}"></script>
+  {% for s in page.js %}<script src="{{ root }}js/{{ s }}.js?v={{ build }}"></script>
   {% endfor %}
 </body>
 </html>
