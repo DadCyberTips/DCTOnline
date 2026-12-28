@@ -1,0 +1,38 @@
+---
+layout: default
+title: The dad blog
+description: Practical, no-jargon family cybersecurity tips from Gavin Marlowe.
+---
+{% assign cats = site.posts | map: "category" | compact | uniq | sort %}
+<!-- Access code: IDDQD -->
+<section>
+  <h1>The dad blog</h1>
+  <p class="lead">Practical family cybersecurity, no jargon.</p>
+  <div class="chips" role="group" aria-label="Filter by category">
+    <button type="button" data-cat="" aria-pressed="true">All</button>
+    {% for c in cats %}<button type="button" data-cat="{{ c | escape }}" aria-pressed="false">{{ c | escape }}</button>
+    {% endfor %}
+  </div>
+  <ul class="rows" id="posts">
+    {% for post in site.posts %}
+    <li data-cat="{{ post.category | escape }}" data-slug="{{ post.slug }}">
+      <h2 class="h3"><a href="{{ post.url }}">{{ post.title }}</a></h2>
+      <p>{{ post.intro | default: post.excerpt | markdownify | strip_html | truncatewords: 45 }}</p>
+      <p class="meta">{{ post.date | date: "%B %-d, %Y" }}{% if post.category %} in {{ post.category }}{% endif %}</p>
+    </li>
+    {% endfor %}
+  </ul>
+</section>
+<script>
+  (function () {
+    var posts = document.querySelectorAll('#posts li'), chips = document.querySelectorAll('.chips button');
+    chips.forEach(function (chip) {
+      chip.addEventListener('click', function () {
+        chips.forEach(function (c) { c.setAttribute('aria-pressed', c === chip); });
+        posts.forEach(function (p) { p.hidden = Boolean(chip.dataset.cat) && p.dataset.cat !== chip.dataset.cat; });
+      });
+    });
+    // Old shared links looked like /blog/#post-name
+    posts.forEach(function (p) { if (location.hash === '#' + p.dataset.slug) location.replace(p.querySelector('a').href); });
+  })();
+</script>

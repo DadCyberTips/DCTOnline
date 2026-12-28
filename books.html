@@ -1,0 +1,21 @@
+---
+layout: default
+nav: Books
+title: Books
+description: Short, practical books on family privacy, scams and online safety.
+---
+<section>
+  <h1>Books</h1>
+  <p class="lead">Short, practical and written for normal people. Ebook or paperback.</p>
+  <div class="shelf">
+    {% for b in site.data.books %}
+    <div>
+      <a class="cover" href="{{ b.buy }}" tabindex="-1" aria-hidden="true"><img src="{{ b.img }}" alt="" loading="lazy"></a>
+      <h2 class="h3">{{ b.title }}</h2>
+      <p>{{ b.text }}</p>
+      <a class="btn btn-primary" href="{{ b.buy }}" aria-label="Buy the {{ b.title | escape }} ebook, {{ b.price }}">Ebook {{ b.price }}</a>
+      <p><a href="{{ b.paper }}" aria-label="{{ b.title | escape }} paperback on Amazon">Paperback on Amazon</a></p>
+    </div>
+    {% endfor %}
+  </div>
+</section>

@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ page.title }} | DadCyberTips</title>
+  {% assign summary = page.description | default: page.intro | default: site.description | markdownify | strip_html | strip | truncate: 160 %}
+  <meta name="description" content="{{ summary | escape }}">
+  <meta property="og:title" content="{{ page.title | escape }}">
+  <meta property="og:description" content="{{ summary | escape }}">
+  <meta property="og:image" content="https://dadcybertips.com/images/share.jpg">
+  {% if page.noindex %}<meta name="robots" content="noindex, nofollow, noarchive, nosnippet">{% endif %}
+  <link rel="icon" href="/images/favicon.png">
+  <link rel="alternate" type="application/atom+xml" title="DadCyberTips Blog" href="/feed.xml">
+  <link rel="stylesheet" href="/css/site.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="top">
+    <a class="logo" href="/"><img src="/images/logo-sign.webp" width="580" height="164" alt="DadCyberTips home"></a>
+    <button type="button" class="menu" aria-expanded="false" aria-controls="nav">Menu</button>
+    <nav id="nav" aria-label="Main">
+      {% for item in site.data.nav %}<a href="{{ item.url }}"{% if page.nav == item.name %} aria-current="page"{% elsif item.name == "Blog" and page.url contains "/blog/" %} aria-current="page"{% endif %}>{{ item.name }}</a>
+      {% endfor %}
+    </nav>
+  </header>
+  <main id="main">
+{{ content }}
+  </main>
+  <footer>
+    <p class="joke" aria-live="polite"><button type="button" id="joke">Tell me a dad joke</button></p>
+    <div class="foot">
+      <a href="https://dadcybertips-shop.fourthwall.com">Merch</a>
+      <a href="https://buymeacoffee.com/dadcybertips">Buy me a coffee</a>
+      <a href="https://www.youtube.com/@dadcybertips">YouTube</a>
+      <a href="https://www.tiktok.com/@dadcybertips">TikTok</a>
+      <a href="https://www.instagram.com/dadcybertips">Instagram</a>
+      <a href="https://www.threads.com/@dadcybertips">Threads</a>
+      <a href="mailto:info@dadcybertips.com">Email</a>
+      <a href="/privacy.html">Privacy</a>
+    </div>
+    <p>© {{ site.time | date: "%Y" }} DadCyberTips by Gavin Marlowe</p>
+  </footer>
+  <script src="/js/site.js"></script>
+  {% for s in page.js %}<script src="/js/{{ s }}.js"></script>
+  {% endfor %}
+</body>
+</html>

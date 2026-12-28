@@ -1,0 +1,63 @@
+---
+layout: default
+title: Online safety for families
+description: Plain-English online safety for families from Gavin Marlowe, a dad who works in cybersecurity.
+---
+<script>
+  // Old links such as index.html#books go to their new pages
+  (function () {
+    var moved = { quiz: '/security-quiz.html', books: '/books.html', resources: '/guides.html', about: '/about.html', courses: '/class.html',
+      'coming-soon': '/class.html', services: '/services.html', marketing: '/services.html#contact', merch: 'https://dadcybertips-shop.fourthwall.com' };
+    var to = moved[location.hash.slice(1)];
+    if (to) location.replace(to);
+  })();
+</script>
+<section class="hero">
+  <div>
+    <h1>There's no <span class="lit">God&nbsp;Mode</span> for protecting your family.</h1>
+    <p class="lead">There is a dad who does security for a living and explains it in plain English.</p>
+    <a class="btn btn-primary" href="/security-quiz.html">Find your weak spots</a>
+    <a class="btn" href="/guides.html">Get the free guides</a>
+  </div>
+  <img src="/images/dad.webp" width="784" height="784" alt="">
+</section>
+<section class="split">
+  <h2>What's going on?</h2>
+  <div class="route">
+    <a href="https://payhip.com/b/G3m0Z">I want my kids to be safe online</a>
+    <a href="https://payhip.com/b/4GiRH">I'm worried about AI scams</a>
+    <a href="https://payhip.com/b/VtnRh">I need to talk to my parents about scams</a>
+    <a href="/guides.html">I want to lock down my accounts</a>
+    <a href="/services.html">I need a real person to help</a>
+  </div>
+</section>
+<section>
+  <h2>Start with these books</h2>
+  <div class="shelf">
+    {% for b in site.data.books limit:3 %}
+    <div>
+      <a class="cover" href="{{ b.buy }}"><img src="{{ b.img }}" alt="{{ b.title }}" loading="lazy"></a>
+      <p>{{ b.text }}</p>
+    </div>
+    {% endfor %}
+  </div>
+  <p><a href="/books.html">See all the books</a></p>
+</section>
+<section class="split">
+  <h2>Six weeks, one family security plan</h2>
+  <div>
+    <p>My live class covers passwords, parental controls, social media and scams. It's a small group, it costs $100, and you finish with a plan built for your family. Coming soon.</p>
+    <a class="btn" href="/class.html">See the class</a>
+  </div>
+</section>
+<section class="split">
+  <h2>From the dad blog</h2>
+  <ul class="rows">
+    {% for post in site.posts limit:3 %}
+    <li><h3><a href="{{ post.url }}">{{ post.title }}</a></h3><p class="meta">{{ post.date | date: "%B %-d, %Y" }}</p></li>
+    {% endfor %}
+  </ul>
+</section>
+<section>
+  <div class="panel" data-signup="all"></div>
+</section>

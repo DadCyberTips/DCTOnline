@@ -1,0 +1,27 @@
+---
+layout: default
+nav: Free guides
+title: Free guides
+description: Free family privacy and safety guides. No signup.
+---
+<section>
+  <h1>Free guides</h1>
+  <p class="lead">No signup. Take what you need.</p>
+  <div class="shelf">
+    {% for g in site.data.guides %}
+    <div>
+      <a class="cover" href="{{ g.url }}" tabindex="-1" aria-hidden="true"><img src="{{ g.img }}" alt="" loading="lazy"></a>
+      <h2 class="h3">{{ g.title }}</h2>
+      <p></p>
+      <a class="btn" href="{{ g.url }}" aria-label="Download {{ g.title | escape }}">Download</a>
+    </div>
+    {% endfor %}
+  </div>
+</section>
+<section class="split">
+  <h2>Not sure where to start?</h2>
+  <div>
+    <p>Take the quiz. It shows you what to fix first.</p>
+    <a class="btn btn-primary" href="/security-quiz.html">Find your weak spots</a>
+  </div>
+</section>

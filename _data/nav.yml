@@ -1,0 +1,7 @@
+- { name: Quiz, url: /security-quiz.html }
+- { name: Free guides, url: /guides.html }
+- { name: Books, url: /books.html }
+- { name: Class, url: /class.html }
+- { name: Work with me, url: /services.html }
+- { name: About, url: /about.html }
+- { name: Blog, url: /blog/ }

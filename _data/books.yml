@@ -1,0 +1,37 @@
+# The first three books also appear on the home page.
+- title: The AI Scam Playbook
+  text: How AI is being used in new scams, and how to protect your family.
+  price: $4
+  buy: https://payhip.com/b/4GiRH
+  paper: https://www.amazon.com/dp/B0H9M2GQRT
+  img: /images/ai-scam-playbook.webp
+- title: Raising Privacy-Smart Kids
+  text: Teach digital privacy and online safety to children of all ages.
+  price: $4
+  buy: https://payhip.com/b/G3m0Z
+  paper: https://www.amazon.com/dp/B0GN8XSJF5
+  img: /images/privacy-smart-kids.webp
+- title: Raising Privacy Conscious Parents
+  text: How to talk to your parents about scams.
+  price: $4
+  buy: https://payhip.com/b/VtnRh
+  paper: https://www.amazon.com/dp/B0GQBF2S6S
+  img: /images/privacy-conscious-parents.webp
+- title: Your Digital Footprint
+  text: A kid's guide to the invisible trail you leave online.
+  price: $4
+  buy: https://payhip.com/b/nIq0Y
+  paper: https://www.amazon.com/dp/B0GZKCVX8J
+  img: /images/your-digital-footprint.webp
+- title: Taking Back Control
+  text: Practical steps you can take today to reclaim your digital privacy.
+  price: $4
+  buy: https://payhip.com/b/zjgfh
+  paper: https://www.amazon.com/dp/B0GHDFX37P
+  img: /images/taking-back-control.webp
+- title: The Essential Privacy Guide
+  text: Five privacy principles everyone should know.
+  price: $3
+  buy: https://payhip.com/b/F2ZQq
+  paper: https://www.amazon.com/dp/B0G2RZXRC6
+  img: /images/essential-privacy-guide.webp
