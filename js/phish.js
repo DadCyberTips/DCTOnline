@@ -856,6 +856,7 @@ function chrome(){
   const g = GROUPS[state.g];
   document.getElementById('phish-head').hidden = !!g;
   document.getElementById('phish-bar').hidden = !g;
+  document.querySelectorAll('.dad-band, #phish-business').forEach(el => { el.hidden = !!g; }); // no jokes in the middle of a scam
   const wrap = document.getElementById('game');
   wrap.className = g && g.kid ? 'g-kids' : '';
   if(g) wrap.style.setProperty('--accent', `var(${g.color})`); else wrap.style.removeProperty('--accent');

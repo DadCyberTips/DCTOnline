@@ -1,0 +1,59 @@
+---
+layout: default
+nav: For business
+title: Custom Phishing Training for Your Company
+description: Phishing practice built around your company, with your logo, your departments and your own phishing examples. Try a sample.
+---
+<section class="hero">
+  <div>
+    <h1>Phishing practice built around your company</h1>
+    <p class="lead">Your people play through one workday of emails, texts, calls and chats made for their own job, and find the scams hiding in it.</p>
+    <a class="btn btn-primary" href="corporate-sample/index.html">Try the sample</a>
+    <a class="btn" href="#contact">Ask about your company</a>
+  </div>
+  <a class="shot" href="corporate-sample/index.html"><img src="images/corporate-sample.webp" width="1100" height="780" alt="The sample game for a made-up company, showing its logo and three departments"></a>
+</section>
+<section class="split">
+  <h2>What we can make yours</h2>
+  <div class="what">
+    <div><h3>Your name and logo</h3><p>Your branding on every page, and your email domain in the messages from real coworkers.</p></div>
+    <div><h3>Your departments</h3><p>Pick from 23, each with its own people and scams. Every team can get its own link.</p></div>
+    <div><h3>Your phishing</h3><p>Turn the attacks you actually see into practice: email, text, phone, Teams, Slack or a web page.</p></div>
+    <div><h3>Phone scams, out loud</h3><p>Optional voice calls, read aloud with captions. Players choose what to say back.</p></div>
+    <div><h3>Who has finished</h3><p>Optional completion codes let you check off your list and export it.</p></div>
+    <div><h3>Nothing to install</h3><p>It runs in a web browser with no accounts. Players' answers stay on their own computer.</p></div>
+  </div>
+</section>
+<section class="split">
+  <h2>Departments ready to go</h2>
+  <ul class="depts">
+    <li><b>Core business</b>Finance, sales, IT, human resources, product development, senior leadership</li>
+    <li><b>Office and admin</b>Executive assistants, reception, legal, marketing, purchasing</li>
+    <li><b>Operations</b>Logistics, customer service, facilities, field service</li>
+    <li><b>Industry</b>Manufacturing, healthcare, retail, schools, banking</li>
+    <li><b>Engineering</b>Software, lab and research, quality</li>
+  </ul>
+</section>
+<section class="split">
+  <h2>Try it as an employee</h2>
+  <div>
+    <p>The sample is set up for Harbor &amp; Pine Supply, a made-up company. Each play picks 10 different moments, so no two days are the same.</p>
+    <a class="btn" href="corporate-sample/index.html?dept=finance">Play as Finance</a>
+    <a class="btn" href="corporate-sample/index.html?dept=it">Play as IT</a>
+    <a class="btn" href="corporate-sample/index.html?dept=hr">Play as HR</a>
+  </div>
+</section>
+<section id="contact" class="narrow">
+  <h2>Ask about your company</h2>
+  <p>Tell me a little about your team and I'll get back to you about what a version for your company would look like.</p>
+  <form id="contact-form" novalidate>
+    <input type="hidden" name="category" value="Corporate Training">
+    <label for="c-name">Name</label><input type="text" id="c-name" name="name" autocomplete="name">
+    <label for="c-email">Work email</label><input type="email" id="c-email" name="email" autocomplete="email">
+    <label for="c-org">Company</label><input type="text" id="c-org" name="organization" autocomplete="organization">
+    <label for="c-phone">Phone (optional)</label><input type="tel" id="c-phone" name="phone" autocomplete="tel">
+    <label for="c-notes">About how many people, and which departments?</label><textarea id="c-notes" name="comments" rows="4"></textarea>
+    <p class="msg" aria-live="polite"></p>
+    <button class="btn btn-primary" type="submit">Send message</button>
+  </form>
+</section>

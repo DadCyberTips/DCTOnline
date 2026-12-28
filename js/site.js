@@ -124,10 +124,15 @@ menu.addEventListener('click', () => {
   menu.setAttribute('aria-expanded', open);
 });
 
-let joke = Math.floor(Math.random() * JOKES.length);
-let asked = false;
-document.getElementById('joke').addEventListener('click', event => {
-  if (!asked) joke = (joke + 1) % JOKES.length;
-  event.currentTarget.textContent = asked ? JOKES[joke][1] + ' (Another?)' : JOKES[joke][0];
-  asked = !asked;
+// Dad jokes. Everyone sees the same first joke each day.
+document.querySelectorAll('[data-joke]').forEach(box => {
+  let n = Math.floor(Date.now() / 864e5) % JOKES.length;
+  const [question, answer] = box.querySelectorAll('p');
+  const button = box.querySelector('button');
+  const ask = () => { question.textContent = JOKES[n][0]; answer.textContent = ''; button.textContent = 'Go on, tell me'; };
+  button.addEventListener('click', () => {
+    if (answer.textContent) { n = (n + 1) % JOKES.length; ask(); }
+    else { answer.textContent = JOKES[n][1]; button.textContent = 'Another one, Dad'; }
+  });
+  ask();
 });

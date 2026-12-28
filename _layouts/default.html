@@ -40,8 +40,13 @@
   <main id="main">
 {{ content }}
   </main>
+  {% unless page.url == "/" or page.url == "/index.html" %}
+  <aside class="dad-band">
+    <img src="{{ root }}images/dad.webp" width="784" height="784" alt="" loading="lazy">
+    {% include joke.html %}
+  </aside>
+  {% endunless %}
   <footer>
-    <p class="joke" aria-live="polite"><button type="button" id="joke">Tell me a dad joke</button></p>
     <div class="foot">
       <a href="https://dadcybertips-shop.fourthwall.com">Merch</a>
       <a href="https://buymeacoffee.com/dadcybertips">Buy me a coffee</a>

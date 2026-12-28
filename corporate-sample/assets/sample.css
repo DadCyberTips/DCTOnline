@@ -1,0 +1,8 @@
+/* Harbor & Pine's colors, plus the bar that marks this as a sample */
+:root { --accent: #1F5B45; --c-adults: #1F5B45; --c-young: #8A4B0F; --c-hr: #2D4F87; --bg: #F5F1E6; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --accent: #7FCBAA; --c-adults: #7FCBAA; --c-young: #F0B35E; --c-hr: #9DBDF0; --bg: #101713; } }
+.sample-bar { align-items: center; background: #07060F; color: #D3D5E8; display: flex; flex-wrap: wrap; font: 16px/1.4 "Segoe UI", system-ui, sans-serif; gap: 6px 24px; justify-content: space-between; padding: 12px max(16px, calc(50vw - 560px)); }
+.sample-bar p { margin: 0; }
+.sample-bar b { color: #4DFF3D; }
+.sample-bar a { color: #2BE4FF; }
+.sample-bar .sample-cta { background: #FF3FD2; color: #07060F; display: inline-block; font-weight: 700; margin-right: 12px; padding: 8px 14px; text-decoration: none; }
