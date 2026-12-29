@@ -1,98 +1,75 @@
 ---
+layout: default
 sitemap: false
+noindex: true
+title: Play DOOM
+description: Play the classic shareware DOOM right in your browser, powered by open-source code.
 ---
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="robots" content="noindex, nofollow, noarchive, nosnippet">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Play DOOM | DadCyberTips</title>
-    <meta name="description" content="Play the classic shareware DOOM right in your browser, powered by open-source code.">
-    <link rel="stylesheet" href="../styles.css">
-    <style>
+<style>
+        :root { --neon-cyan: var(--cyan); --neon-pink: var(--pink); --neon-lime: var(--lime); --text-white: var(--text); --text-gray: var(--muted); --radius: 0; --radius-lg: 0; }
         .doom-wrap { max-width: 760px; margin: 0 auto; padding: 2rem 1.5rem 4rem; position: relative; z-index: 2; color: var(--text-white); }
-        .doom-offer { max-width: 640px; margin: -.5rem auto 2.5rem; padding: .75rem 1rem; text-align: center; font-size: 14px; line-height: 1.7;
-            background: rgba(57,255,20,.08); border: 2px solid var(--neon-lime); border-radius: var(--radius-lg); box-shadow: 0 0 14px rgba(57,255,20,.25); }
+        .doom-offer { max-width: 720px; margin: 0 auto 1.5rem; padding: .75rem 1rem; text-align: center; font-size: 1.15rem; line-height: 1.7;
+            background: rgba(57,255,20,.08); border: 2px solid var(--neon-lime); border-radius: var(--radius-lg); }
         .doom-offer code { color: #050812; background: var(--neon-lime); padding: .1rem .5rem; border-radius: var(--radius); font-weight: 700; letter-spacing: 1px; }
         .doom-offer-actions { display: flex; flex-wrap: wrap; gap: .5rem; justify-content: center; margin-top: .6rem; }
-        .doom-offer-actions .btn { width: auto; padding: .45rem 1rem; font-size: 12px; }
-        .doom-intro { text-align: center; margin: -1.5rem auto 1.5rem; max-width: 640px; }
-        .doom-stage { position: relative; width: 100%; max-width: 640px; margin: 0 auto; aspect-ratio: 8 / 5; background: #000; border: 3px solid var(--neon-cyan); border-radius: var(--radius-lg);
-            box-shadow: 0 0 20px var(--neon-cyan), 0 0 45px rgba(255,0,110,.35); overflow: hidden; }
+        .doom-offer-actions .btn { width: auto; padding: .45rem 1rem; font-size: 1.35rem; margin: 0; }
+        .doom-intro { text-align: center; margin: 1rem auto 1.5rem; max-width: 640px; }
+        .doom-stage { position: relative; width: 100%; max-width: 720px; margin: 0 auto; aspect-ratio: 8 / 5; background: #000; border: 3px solid var(--neon-cyan); border-radius: var(--radius-lg); overflow: hidden; }
         .doom-stage:fullscreen { max-width: none; border: 0; border-radius: 0; aspect-ratio: auto; display: flex; align-items: center; justify-content: center; }
         .doom-stage:fullscreen canvas { width: auto; height: 100%; max-width: 100%; }
         #doom-canvas { display: block; width: 100%; height: 100%; image-rendering: pixelated; image-rendering: crisp-edges; background: #000; }
         .doom-overlay { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1rem; text-align: center;
             background: rgba(5,8,18,.88); padding: 1rem; }
         .doom-overlay.hidden { display: none; }
-        .doom-overlay h3 { color: var(--neon-pink); font-size: 22px; text-shadow: 0 0 12px rgba(255,0,110,.6); }
-        .doom-overlay p { font-size: 13px; color: var(--text-gray); max-width: 420px; }
+        .doom-overlay h3 { color: var(--neon-pink); font-size: 2.6rem; text-shadow: 0 0 12px rgba(255,0,110,.6); }
+        .doom-overlay p { font-size: 1.05rem; color: var(--text-gray); max-width: 420px; }
         .doom-bar { height: 10px; width: min(320px, 70%); border: 2px solid var(--neon-cyan); border-radius: var(--radius); overflow: hidden; }
         .doom-bar > div { height: 100%; width: 0; background: var(--neon-lime); transition: width .15s; }
-        .doom-actions, .doom-touch, .doom-toast { max-width: 640px; margin-left: auto; margin-right: auto; }
-        .doom-actions { display: flex; flex-wrap: wrap; gap: .75rem 1.25rem; align-items: center; justify-content: space-between; margin: 1rem 0 0; font-size: 13px; }
+        .doom-actions, .doom-touch, .doom-toast { max-width: 720px; margin-left: auto; margin-right: auto; }
+        .doom-actions { display: flex; flex-wrap: wrap; gap: .75rem 1.25rem; align-items: center; justify-content: space-between; margin: 1rem 0 0; font-size: 1.05rem; }
         .doom-actions label { cursor: pointer; }
-        .doom-actions .btn { width: auto; padding: .5rem 1rem; font-size: 13px; }
-        .doom-controls { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: .5rem 1.5rem; margin: 2rem 0; font-size: 13px; }
-        .doom-controls div { border-bottom: 1px dashed rgba(0,240,255,.35); padding: .35rem 0; display: flex; justify-content: space-between; gap: 1rem; }
+        .doom-actions .btn { width: auto; padding: .5rem 1rem; font-size: 1.35rem; margin: 0; }
+        .doom-controls { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: .5rem 1.5rem; margin: 2rem 0; font-size: 1.05rem; }
+        .doom-controls div { border-bottom: 1px dashed rgba(43,228,255,.35); padding: .35rem 0; display: flex; justify-content: space-between; gap: 1rem; }
         .doom-controls b { color: var(--neon-cyan); font-weight: 700; white-space: nowrap; }
-        .doom-h { color: var(--neon-pink); font-size: 18px; margin: 2rem 0 .75rem; }
-        .doom-legal { font-size: 12px; line-height: 1.7; color: var(--text-gray); }
+        .doom-h { color: var(--neon-pink); font-size: 1.9rem; margin: 2rem 0 .75rem; }
+        .doom-legal { font-size: 1rem; line-height: 1.7; color: var(--text-gray); }
         .doom-legal a { color: var(--neon-lime); }
         .doom-touch { display: none; margin-top: 1rem; gap: .5rem; justify-content: space-between; user-select: none; -webkit-user-select: none; touch-action: none; }
         .doom-touch .grp { display: grid; gap: .4rem; }
         .doom-touch .dpad { grid-template-columns: repeat(3, 56px); grid-template-rows: repeat(2, 56px); }
         .doom-touch .act { grid-template-columns: repeat(2, 76px); grid-template-rows: repeat(2, 56px); }
-        .doom-touch button { font-family: 'Courier New', monospace; font-weight: 700; font-size: 13px; background: rgba(5,8,18,.9); color: var(--neon-cyan); border: 2px solid var(--neon-cyan); border-radius: var(--radius); touch-action: none; }
+        .doom-touch button { font-family: 'Plex Condensed', sans-serif; font-weight: 700; font-size: 1.05rem; background: rgba(5,8,18,.9); color: var(--neon-cyan); border: 2px solid var(--neon-cyan); border-radius: var(--radius); touch-action: none; }
         .doom-touch button:active, .doom-touch button.on { background: var(--neon-cyan); color: #050812; }
-        .doom-toast { display: none; margin-top: 1rem; padding: .6rem .9rem; border: 2px solid var(--neon-lime); border-radius: var(--radius); color: var(--neon-lime); font-size: 13px; text-align: center; }
+        .doom-toast { display: none; margin-top: 1rem; padding: .6rem .9rem; border: 2px solid var(--neon-lime); border-radius: var(--radius); color: var(--neon-lime); font-size: 1.05rem; text-align: center; }
         .doom-toast.show { display: block; }
-        .doom-scores-bar { display: flex; flex-wrap: wrap; gap: .75rem 1rem; align-items: center; justify-content: space-between; margin-bottom: .75rem; font-size: 13px; }
-        .doom-scores-bar input, .doom-scores-bar select { font-family: 'Courier New', monospace; font-size: 13px; background: rgba(5,8,18,.9); color: var(--neon-cyan); border: 2px solid var(--neon-cyan); border-radius: var(--radius); padding: .35rem .5rem; }
+        .doom-scores-bar { display: flex; flex-wrap: wrap; gap: .75rem 1rem; align-items: center; justify-content: space-between; margin-bottom: .75rem; font-size: 1.05rem; }
+        .doom-scores-bar input, .doom-scores-bar select { font-family: 'Plex Condensed', sans-serif; font-size: 1.05rem; background: rgba(5,8,18,.9); color: var(--neon-cyan); border: 2px solid var(--neon-cyan); border-radius: var(--radius); padding: .35rem .5rem; }
         .doom-scores-bar input { width: 9.5em; }
         .doom-table-wrap { overflow-x: auto; }
-        .doom-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+        .doom-table { width: 100%; border-collapse: collapse; font-size: 1.05rem; }
         .doom-table th { color: var(--neon-cyan); text-align: left; border-bottom: 2px solid var(--neon-cyan); padding: .4rem .5rem; white-space: nowrap; }
-        .doom-table td { padding: .4rem .5rem; border-bottom: 1px dashed rgba(0,240,255,.25); white-space: nowrap; }
+        .doom-table td { padding: .4rem .5rem; border-bottom: 1px dashed rgba(43,228,255,.25); white-space: nowrap; }
         .doom-table td.sc { color: var(--neon-lime); font-weight: 700; text-align: right; }
         .doom-table tr.new td { background: rgba(255,0,110,.18); }
-        .doom-empty { color: var(--text-gray); font-size: 13px; padding: .75rem 0; }
-        .doom-link-btn { background: none; border: 0; color: var(--neon-pink); font-family: 'Courier New', monospace; font-size: 12px; cursor: pointer; text-decoration: underline; padding: 0; }
+        .doom-empty { color: var(--text-gray); font-size: 1.05rem; padding: .75rem 0; }
+        .doom-link-btn { background: none; border: 0; color: var(--neon-pink); font-family: 'Plex Condensed', sans-serif; font-size: 1rem; cursor: pointer; text-decoration: underline; padding: 0; }
         @media (pointer: coarse) { .doom-touch { display: flex; } .doom-controls-kb { display: none; } }
+            .doom-wrap h1 { margin-bottom: 1.25rem; text-align: center; }
+        .doom-scores-bar input, .doom-scores-bar select { display: inline-block; margin: 0 0 0 .4rem; width: auto; }
+        .doom-wrap p { max-width: none; }
+            @media (max-width: 600px) { .doom-overlay { gap: .4rem; padding: .5rem; } .doom-overlay h3 { font-size: 1.8rem; margin: 0; } .doom-overlay p { font-size: .95rem; line-height: 1.3; margin: 0; } .doom-overlay .btn { font-size: 1.3rem; padding: .4rem 1rem; margin: 0; } }
     </style>
-</head>
-<body>
-    <nav class="navbar">
-        <div class="navbar-brand" onclick="window.location.href='../index.html'" style="cursor: pointer;">🛡️ DadCyberTips</div>
-        <div class="navbar-toggle" onclick="toggleMobileMenu()" id="navbar-toggle">
-            <span></span>
-            <span></span>
-            <span></span>
-        </div>
-        <div class="navbar-links" id="navbar-links">
-            <a href="../index.html#about" onclick="closeMobileMenu()">About</a>
-            <a href="../index.html#books" onclick="closeMobileMenu()">Books</a>
-            <a href="../index.html#resources" onclick="closeMobileMenu()">Free</a>
-            <a href="../index.html#quiz" onclick="closeMobileMenu()">Quiz</a>
-            <a href="../index.html#coming-soon" onclick="closeMobileMenu()">Class</a>
-            <a href="../services.html" onclick="closeMobileMenu()">Services</a>
-            <a href="../index.html#merch" onclick="closeMobileMenu()">Merch</a>
-            <a href="../blog/" onclick="closeMobileMenu()">Blog</a>
-            <a href="../privacy.html" onclick="closeMobileMenu()">Privacy</a>
-        </div>
-    </nav>
-
-    <section class="section doom-wrap">
-        <h2 class="section-title">[ PLAY DOOM ]</h2>
+<section class="section doom-wrap">
+        <h1>Play DOOM</h1>
         <div class="doom-offer">
-            🎮 Take 25% off my books using the code <code id="doom-code">DoomIDDQD</code>
+            Take 25% off my books using the code <code id="doom-code">DoomIDDQD</code>
             <div class="doom-offer-actions">
-                <a class="btn btn-primary" href="https://payhip.com/DadCyberTips" target="_blank" rel="noopener">[ MY BOOKS ]</a>
-                <button type="button" class="btn btn-secondary" id="doom-copy">[ COPY CODE ]</button>
+                <a class="btn btn-primary" href="https://payhip.com/DadCyberTips" target="_blank" rel="noopener">My books</a>
+                <button type="button" class="btn btn-secondary" id="doom-copy">Copy code</button>
             </div>
         </div>
-        <p class="doom-intro">> The 1993 classic, running right here in your browser. Episode 1 is free. Take a break, then get back to protecting the family.</p>
+        <p class="doom-intro">The 1993 classic, running right here in your browser. Episode 1 is free. Take a break, then get back to protecting the family.</p>
 
         <div class="doom-stage" id="doom-stage">
             <canvas id="doom-canvas" width="640" height="400"></canvas>
@@ -100,15 +77,15 @@ sitemap: false
                 <h3 id="doom-title">LOADING...</h3>
                 <div class="doom-bar" id="doom-barwrap"><div id="doom-bar"></div></div>
                 <p id="doom-msg">Downloading the game (about 4.6 MB).</p>
-                <button type="button" class="btn btn-primary" id="doom-play" style="display:none; width:auto; padding:.75rem 2rem;">[ CLICK TO PLAY ]</button>
+                <button type="button" class="btn btn-primary" id="doom-play" style="display:none; width:auto; padding:.75rem 2rem;">Click to play</button>
             </div>
         </div>
 
         <div class="doom-actions">
             <label><input type="checkbox" id="doom-wasd" checked> WASD controls</label>
             <span>
-                <button type="button" class="btn btn-secondary" id="doom-pause">[ PAUSE ]</button>
-                <button type="button" class="btn btn-secondary" id="doom-full">[ FULLSCREEN ]</button>
+                <button type="button" class="btn btn-secondary" id="doom-pause">Pause</button>
+                <button type="button" class="btn btn-secondary" id="doom-full">Fullscreen</button>
             </span>
         </div>
 
@@ -125,7 +102,7 @@ sitemap: false
 
         <div class="doom-toast" id="doom-toast" role="status" aria-live="polite"></div>
 
-        <h3 class="doom-h">> Top scores</h3>
+        <h3 class="doom-h">Top scores</h3>
         <div class="doom-scores-bar">
             <label>Name <input type="text" id="doom-name" maxlength="12" placeholder="Dad" autocomplete="off"></label>
             <label>Level <select id="doom-level"><option value="">All levels</option></select></label>
@@ -140,7 +117,7 @@ sitemap: false
         <p class="doom-empty" id="doom-none">No scores yet. Finish a level to get on the board!</p>
         <p class="doom-legal">Score = (kills % + items % + secrets %) &times; 10, plus 5 points for every second under the level's par time, times a skill bonus (x0.5 easiest up to x2 on Nightmare). Runs that use god mode or no-clip cheats don't count. Scores are saved only in this browser, on this device. Nothing is uploaded.</p>
 
-        <h3 class="doom-h doom-controls-kb">> Controls</h3>
+        <h3 class="doom-h doom-controls-kb">Controls</h3>
         <div class="doom-controls doom-controls-kb">
             <div><span>Move / turn</span><b>Arrows or WASD</b></div>
             <div><span>Strafe</span><b>Q / E or , .</b></div>
@@ -153,7 +130,7 @@ sitemap: false
         </div>
         <p class="doom-legal">Tip: click the game to start; click anywhere outside it to give the keyboard back to the page. This version has no sound. Game saves are off, so reloading restarts the game (your top scores are kept).</p>
 
-        <h3 class="doom-h">> About this page &amp; licenses</h3>
+        <h3 class="doom-h">About this page &amp; licenses</h3>
         <p class="doom-legal">
             The game engine is <a href="https://github.com/ozkl/doomgeneric" target="_blank" rel="noopener">doomgeneric</a>, built from the open-source Doom code that id Software released under the
             <b>GNU General Public License v2</b> in 1999. It is compiled to WebAssembly and runs entirely in your browser; nothing is sent anywhere.
@@ -163,23 +140,8 @@ sitemap: false
             DOOM is a trademark of id Software LLC / ZeniMax Media; this site is not affiliated with or endorsed by them. Want the whole game? It's on Steam and GOG.
         </p>
     </section>
-
-    <footer class="footer">
-        <div class="social-links">
-            <a href="https://instagram.com/dadcybertips" target="_blank">Instagram</a>
-            <a href="https://tiktok.com/@dadcybertips" target="_blank">TikTok</a>
-            <a href="https://youtube.com" target="_blank">YouTube</a>
-            <a href="https://threads.com/@dadcybertips" target="_blank">Threads</a>
-            <a href="mailto:info@dadcybertips.com">Email</a>
-            <a href="../privacy.html" class="privacy-link">🛡️ PRIVACY POLICY 🛡️</a>
-        </div>
-        <p>© 2026 DadCyberTips by Gavin Marlowe. All rights reserved.</p>
-    </footer>
-
-    <script src="doom.js"></script>
+<script src="doom.js"></script>
     <script>
-    function toggleMobileMenu() { var n = document.querySelector('.navbar-links'); if (n) n.classList.toggle('active'); }
-    function closeMobileMenu() { var n = document.querySelector('.navbar-links'); if (n) n.classList.remove('active'); }
     (function () {
         var stage = document.getElementById('doom-stage'), canvas = document.getElementById('doom-canvas');
         var overlay = document.getElementById('doom-overlay'), title = document.getElementById('doom-title'), msg = document.getElementById('doom-msg');
@@ -283,7 +245,7 @@ sitemap: false
         var pauseBtn = document.getElementById('doom-pause');
         pauseBtn.addEventListener('click', function () {
             if (!game || !overlay.classList.contains('hidden')) return;
-            if (game.isRunning()) { game.pause(); releaseAll(); pauseBtn.textContent = '[ RESUME ]'; } else { game.run(); active = true; pauseBtn.textContent = '[ PAUSE ]'; }
+            if (game.isRunning()) { game.pause(); releaseAll(); pauseBtn.textContent = 'Resume'; } else { game.run(); active = true; pauseBtn.textContent = 'Pause'; }
         });
         document.getElementById('doom-full').addEventListener('click', function () {
             if (document.fullscreenElement) document.exitFullscreen(); else if (stage.requestFullscreen) stage.requestFullscreen();
@@ -301,9 +263,7 @@ sitemap: false
     <script>
     document.getElementById('doom-copy').addEventListener('click', function (e) {
         var b = e.currentTarget, code = document.getElementById('doom-code').textContent;
-        (navigator.clipboard ? navigator.clipboard.writeText(code) : Promise.reject()).then(function () { b.textContent = '[ COPIED! ]'; }, function () { b.textContent = '[ COPY FAILED ]'; });
-        setTimeout(function () { b.textContent = '[ COPY CODE ]'; }, 1800);
+        (navigator.clipboard ? navigator.clipboard.writeText(code) : Promise.reject()).then(function () { b.textContent = 'Copied!'; }, function () { b.textContent = 'Copy failed'; });
+        setTimeout(function () { b.textContent = 'Copy code'; }, 1800);
     });
     </script>
-</body>
-</html>
