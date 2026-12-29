@@ -1036,7 +1036,7 @@ function renderSummary(g){
       <div class="card"><h3>Red flags by type</h3><div class="bars">${rows}</div></div>
       <div class="card"><h3>${g.kid?'Remember':'Your pocket checklist'}</h3><ul class="cheat">${run.byCat.map(c=>`<li><b>${c.label}</b><span>${c.tip}</span></li>`).join('')}</ul></div>
     </div>
-    <div class="card"><h3>Read next: ${BOOKS[run.book][0]}</h3><p>${BOOKS[run.book][2]}</p><a class="btn btn-primary" href="${BOOKS[run.book][1]}">See the book</a></div>
+    <div class="card read-next"><a href="${BOOKS[run.book][1]}" tabindex="-1" aria-hidden="true"><img src="images/${run.book}.webp" alt=""></a><div><p class="tag">Read next</p><h3>${BOOKS[run.book][0]}</h3><p>${BOOKS[run.book][2]}</p><a class="btn btn-primary" href="${BOOKS[run.book][1]}">See the book</a></div></div>
     <div class="card" id="phish-signup"${isMinor(g) ? ' hidden' : ''}></div>
     <div class="actions"><button class="btn btn-primary" data-act="restart">Play this day again</button><a class="btn" href="#${nextG}">Try ${GROUPS[nextG].label}</a><a class="btn" href="#" >All age groups</a></div></section>`;
   // Mailing list signup is for grown-ups only

@@ -51,7 +51,7 @@
       <div><p class="joke-q"></p><p class="joke-a" aria-live="polite"></p></div>
       <button type="button">Go on, tell me</button>
     </div>{% endunless %}
-    <p class="private"><b>Your privacy:</b> no ads, no trackers, never sold. <a href="{{ root }}privacy.html">Read the privacy policy</a></p>
+    {% unless page.url == "/" or page.url == "/index.html" %}<p class="private"><b>Your privacy:</b> no ads, no trackers, never sold. <a href="{{ root }}privacy.html">Read the privacy policy</a></p>{% endunless %}
     <div class="foot">
       <a href="https://dadcybertips-shop.fourthwall.com">Merch</a>
       <a href="https://buymeacoffee.com/dadcybertips">Buy me a coffee</a>

@@ -103,11 +103,11 @@ const levels = [
       desc: "Your digital home has a lot of open doors. The good news: you can close them one step at a time." }
 ];
 
-// What to read next for each topic
+// What to read next for each topic: title, link, cover in the images folder (optional)
 const NEXT = {
-  passwords: ['Gmail Privacy Guide (free)', 'https://payhip.com/b/q2FOf'],
-  devices: ['Taking Back Control', 'https://payhip.com/b/zjgfh'],
-  scams: ['The AI Scam Playbook', 'https://payhip.com/b/4GiRH'],
+  passwords: ['Gmail Privacy Guide (free)', 'https://payhip.com/b/q2FOf', 'gmail-guide'],
+  devices: ['Taking Back Control', 'https://payhip.com/b/zjgfh', 'taking-back-control'],
+  scams: ['The AI Scam Playbook', 'https://payhip.com/b/4GiRH', 'ai-scam-playbook'],
   privacy: ['Facebook Privacy (free)', 'https://payhip.com/b/oc2J3']
 };
 
@@ -156,7 +156,7 @@ function finish() {
     <h2 tabindex="-1">${level.name}</h2>
     <p>${level.desc}</p>
     ${top.length ? `<h3>Fix these first</h3><ol class="fixes">${top.map(g => `<li>${g.tip}</li>`).join('')}</ol>` : ''}
-    ${next ? `<p>Read next: <a href="${next[1]}">${next[0]}</a></p>` : ''}
+    ${next ? `<div class="read-next">${next[2] ? `<a href="${next[1]}" tabindex="-1" aria-hidden="true"><img src="images/${next[2]}.webp" alt=""></a>` : ''}<div><p class="tag">Read next</p><h3>${next[0]}</h3><a class="btn btn-cyan" href="${next[1]}">Take a look</a></div></div>` : ''}
     <button type="button" class="btn" id="again">Retake the quiz</button>
     <div class="after" id="quiz-signup"></div>`;
   renderSignup(document.getElementById('quiz-signup'), {
